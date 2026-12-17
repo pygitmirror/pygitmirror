@@ -41,6 +41,7 @@ make check     # lint, type check, test and build the docs: run it before you fi
 make format    # format and apply the safe lint fixes
 make serve     # run the page on this machine
 make check-gitea  # copy between two real Gitea servers in containers; needs Docker
+make check-forgejo  # the same with Forgejo
 make           # list all targets
 ```
 

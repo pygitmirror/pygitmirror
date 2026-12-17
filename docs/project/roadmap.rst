@@ -13,10 +13,10 @@ Now: the first version
 
 The first version copies between plain git servers, Gitea or Forgejo, and
 GitLab, in any combination. Each was run against a real server with
-tokens; the Gitea copy is repeated on every pull request. It is released,
-with the image in the GitHub registry. What is still missing from it:
+tokens; the copies between two Gitea and between two Forgejo servers are
+repeated on every pull request. It is released, with the image in the
+GitHub registry. What is still missing from it:
 
-* **Forgejo**, which shares the API: run the same check against it.
 * **Syncs to GitLab.** GitLab protects the default branch of a new
   project, and refuses a sync which rewrites it. The failure now says
   which setting to change; decide whether a sync may change it itself.

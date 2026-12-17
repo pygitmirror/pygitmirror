@@ -4,7 +4,7 @@ SOURCES := src tests docs .github/scripts
 
 .PHONY: help install install-test install-latest lint format typecheck test coverage check \
 	docs docs-live docs-images docs-clean version build check-release publish clean \
-	serve check-gitea docker-build docker-check docker-publish
+	serve check-gitea check-forgejo docker-build docker-check docker-publish
 
 help:  ## Show the available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -71,7 +71,10 @@ serve:  ## Serve the page on this machine, on a port of its own: PORT=47427
 	uv run git-mirror serve --port $(PORT)
 
 check-gitea:  ## Copy between two real Gitea servers in containers, with tokens
-	uv run python .github/scripts/check_gitea.py
+	uv run python .github/scripts/check_gitea.py gitea
+
+check-forgejo:  ## Copy between two real Forgejo servers in containers, with tokens
+	uv run python .github/scripts/check_gitea.py forgejo
 
 # The image is named after the repository in the GitHub registry.
 IMAGE ?= ghcr.io/pygitmirror/pygitmirror

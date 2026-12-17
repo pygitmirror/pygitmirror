@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Copy between two real Gitea servers, with tokens, and check the result.
+"""Copy between two real Gitea or Forgejo servers, with tokens, and check the result.
 
-Starts two Gitea containers, creates a user and a token on each, and runs
-clone, sync and migrate from one to the other through the library::
+Starts two containers, creates a user and a token on each, and runs clone,
+sync and migrate from one to the other through the library::
 
-    uv run python .github/scripts/check_gitea.py
+    uv run python .github/scripts/check_gitea.py gitea
+    uv run python .github/scripts/check_gitea.py forgejo
 
 It needs Docker. The containers listen on ports 47303 and 47304 of this
 machine only, and are removed at the end.
 """
 
+import argparse
+import json
 import subprocess
 import sys
 import tempfile
@@ -20,13 +23,18 @@ from pathlib import Path
 from pygitmirror import Git, Host, Mirror, RepositoryRef, make_host
 from pygitmirror.git import list_refs
 
-IMAGE = "gitea/gitea:latest"
+# Each image has a command of the same name as the server. Forgejo publishes
+# no "latest", so its major version is raised here by hand.
+IMAGES = {
+    "gitea": "gitea/gitea:latest",
+    "forgejo": "codeberg.org/forgejo/forgejo:17",
+}
 SERVERS = {"git-mirror-check-source": 47303, "git-mirror-check-destination": 47304}
 SETTINGS = {
-    "GITEA__security__INSTALL_LOCK": "true",
-    "GITEA__database__DB_TYPE": "sqlite3",
-    "GITEA__server__DISABLE_SSH": "true",
-    "GITEA__service__DISABLE_REGISTRATION": "true",
+    "security__INSTALL_LOCK": "true",
+    "database__DB_TYPE": "sqlite3",
+    "server__DISABLE_SSH": "true",
+    "service__DISABLE_REGISTRATION": "true",
 }
 API = RepositoryRef("acme", "api")
 NOTES = RepositoryRef("tester", "notes")
@@ -47,23 +55,24 @@ def run(*command: str, cwd: Path | None = None) -> str:
     return result.stdout.strip()
 
 
-def start(name: str, port: int) -> Host:
-    """Start a Gitea server and return it as a host, with the token of a new user."""
+def start(server: str, name: str, port: int) -> Host:
+    """Start a server and return it as a host, with the token of a new user."""
     subprocess.run(["docker", "rm", "--force", name], check=False, capture_output=True)
-    settings = [f"--env={key}={value}" for key, value in SETTINGS.items()]
+    settings = [f"--env={server.upper()}__{key}={value}" for key, value in SETTINGS.items()]
     url = f"http://127.0.0.1:{port}"
     publish = f"--publish=127.0.0.1:{port}:3000"
-    run("docker", "run", "--detach", "--name", name, publish, *settings, IMAGE)
+    run("docker", "run", "--detach", "--name", name, publish, *settings, IMAGES[server])
     for _ in range(120):
         try:
-            with urllib.request.urlopen(f"{url}/api/v1/version", timeout=2):
+            with urllib.request.urlopen(f"{url}/api/v1/version", timeout=2) as answer:
+                print(f"{server} {json.load(answer)['version']} at {url}")
                 break
         except OSError:
             time.sleep(0.5)
-    gitea = ("docker", "exec", "--user", "git", name, "gitea", "admin", "user")
-    run(*gitea, "create", "--admin", "--username", "tester", "--password", "Check-pass-12345",
+    admin = ("docker", "exec", "--user", "git", name, server, "admin", "user")
+    run(*admin, "create", "--admin", "--username", "tester", "--password", "Check-pass-12345",
         "--email", "tester@example.com", "--must-change-password=false")  # fmt: skip
-    token = run(*gitea, "generate-access-token", "--username", "tester", "--token-name", "check",
+    token = run(*admin, "generate-access-token", "--username", "tester", "--token-name", "check",
                 "--scopes", "all", "--raw")  # fmt: skip
     return make_host("gitea", url=url, token=token.splitlines()[-1])
 
@@ -144,8 +153,11 @@ def checks(source: Host, destination: Host, work: Path) -> None:
 
 def main() -> int:
     """Start the servers, run the checks, remove the servers."""
+    parser = argparse.ArgumentParser(description="Copy between two real servers.")
+    parser.add_argument("server", choices=IMAGES)
+    server = parser.parse_args().server
     try:
-        source, destination = (start(name, port) for name, port in SERVERS.items())
+        source, destination = (start(server, name, port) for name, port in SERVERS.items())
         with tempfile.TemporaryDirectory() as folder:
             checks(source, destination, Path(folder))
     finally:

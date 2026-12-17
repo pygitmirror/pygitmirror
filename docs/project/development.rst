@@ -72,6 +72,8 @@ Run ``make`` without arguments to list the targets.
        port stays free
    * - ``make check-gitea``
      - copy between two real Gitea servers in containers, with tokens
+   * - ``make check-forgejo``
+     - the same with two Forgejo servers
    * - ``make docker-build``
      - build the image of the page for this machine
    * - ``make docker-check``
@@ -133,9 +135,10 @@ The tests need no network and no account.
   ``tests/web/conftest.py`` sends requests to ``WebApp.handle`` as the page
   does. Every protection has a test which shows it refusing.
 
-* **One check uses real servers.** ``make check-gitea`` starts two Gitea
-  servers in containers and runs clone, sync and migrate between them with
-  tokens. It needs Docker and is not part of ``make check``.
+* **One check uses real servers.** ``make check-gitea`` and
+  ``make check-forgejo`` start two servers in containers and run clone,
+  sync and migrate between them with tokens. They need Docker and are not
+  part of ``make check``.
 
 A change to a host should be tried against the real service as well; say
 in the pull request what was tried, and record it in :doc:`host-notes`.
@@ -182,7 +185,7 @@ Continuous integration
      - scans the Python code and the workflows for vulnerabilities
    * - ``Docker``
      - builds the image and checks that it runs, copies between two real
-       Gitea servers, and pushes the image at a release
+       Gitea and two real Forgejo servers, and pushes the image at a release
    * - ``Publish``
      - uploads a release to PyPI
 

@@ -57,11 +57,17 @@ Offered in the page. Forgejo shares the API.
   visibility and the default branch carried over; following a renamed
   default branch; archiving the source; and that a private repository is
   hidden without a token.
-* The same through the page running in its image, with the servers
+* The same between two Forgejo servers of version 17.0.3. (verified
+  2026-12-16, and by ``make check-forgejo`` on every pull request)
+* Forgejo publishes its image on ``codeberg.org`` without a ``latest``
+  tag, so the check names a major version. Raise it when a new one is
+  released. (verified 2026-12-16)
+* Between Gitea servers also through the page running in its image, with the servers
   reached by their container names. (verified 2026-11-25)
 * An organization or user which does not exist is not created: the
   destination owner must exist. (verified 2026-11-25)
-* **Not verified:** git over SSH, Forgejo, and a server behind HTTPS.
+* **Not verified:** git over SSH, a copy between Gitea and Forgejo, and a
+  server behind HTTPS.
 
 GitHub
 ------

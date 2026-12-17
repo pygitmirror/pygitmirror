@@ -1,6 +1,24 @@
 0.2
 ===
 
+0.2.2 (2026-12-16)
+------------------
+
+Fixed
+~~~~~
+
+* A local mirror is deleted reliably. git could still be tidying it up in
+  the background after the fetch, and a part of it was then left on the
+  disk.
+
+Project
+~~~~~~~
+
+* Forgejo is verified: clone, sync and migrate run between two real
+  servers on every pull request, as they do for Gitea.
+* The tests on macOS are in an optional workflow of their own, so that a
+  missing runner no longer fails ``Tests``.
+
 0.2.1 (2026-11-26)
 ------------------
 
