@@ -72,9 +72,12 @@ The page
 --------
 
 * **The pictures of the page** in ``docs/_static`` (``page-*.png``) were
-  taken by hand in this way, at a width of 1280, in both themes, after a
-  preview between two Gitea servers with a few repositories. Take them
-  again when the look of the page changes.
+  taken by hand in this way, at a width of 1280 and a scale of 1.5, in both
+  themes, after the preview of a sync from Gitea to Forgejo with a few
+  repositories. One picture is one section of the page, or two. The
+  addresses and the folder were replaced by examples and the version was
+  left out before the capture. Take all of them again when the look of the
+  page changes; the README shows the dark ones.
 * **To look at the page without a screen**, run a headless browser in a
   container (``chromedp/headless-shell``, with its debugging port
   published) and drive it over its debugging protocol: set the width and

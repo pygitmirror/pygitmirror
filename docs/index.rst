@@ -74,6 +74,19 @@ description and the visibility of the source. See :doc:`guide/operations`.
 Only branches and tags are copied. Issues, pull requests, wikis and Git LFS
 files are not; the :doc:`project/roadmap` says when they come.
 
+``git-mirror serve`` serves the same operations as a page on your own machine;
+:doc:`guide/web` shows it step by step.
+
+.. image:: /_static/page-hero-light.png
+   :class: only-light
+   :width: 100%
+   :alt: The top of the page: a headline, and commits traveling from the source through the local mirror to the destination
+
+.. image:: /_static/page-hero-dark.png
+   :class: only-dark
+   :width: 100%
+   :alt: The top of the page: a headline, and commits traveling from the source through the local mirror to the destination
+
 The package has no dependencies: it runs the ``git`` executable and uses the
 standard library for the APIs of the hosts. Tokens are read from the
 environment and are never written to a file, a URL or a command line.

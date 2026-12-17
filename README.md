@@ -77,6 +77,10 @@ prints a link to a page on your own machine: choose two servers, list the reposi
 
 ![The page: a headline, and commits traveling from the source through the local mirror to the destination](https://raw.githubusercontent.com/pygitmirror/pygitmirror/master/docs/_static/page-hero-dark.png)
 
+![The forms for the source and the destination, each with its kind, address and token, and the list of repositories to copy](https://raw.githubusercontent.com/pygitmirror/pygitmirror/master/docs/_static/page-servers-dark.png)
+
+![The choice between clone, sync and migrate, the local copies with the space they use, and the buttons Preview and Run](https://raw.githubusercontent.com/pygitmirror/pygitmirror/master/docs/_static/page-operation-dark.png)
+
 ![The results of a preview: figures of what would be created, updated and deleted, and one row per repository](https://raw.githubusercontent.com/pygitmirror/pygitmirror/master/docs/_static/page-results-dark.png)
 
 Or with Docker:

@@ -33,6 +33,7 @@ Project
 * The whole Gitea family is verified: clone, sync and migrate run between
   real Gitea, Forgejo and Gogs servers on every pull request. Public
   repositories were copied from Codeberg and gitea.com.
+* The README and the guide to the page show every step of it in pictures.
 * The tests on macOS are in an optional workflow of their own, so that a
   missing runner no longer fails ``Tests``.
 
