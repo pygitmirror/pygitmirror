@@ -2,6 +2,10 @@
 
 Bug reports, feature requests and pull requests are welcome, in particular for further hosts.
 
+## Asking a question
+
+Ask in the [discussions](https://github.com/pygitmirror/pygitmirror/discussions), also when you are not sure that something is a bug.
+
 ## Reporting a problem
 
 Open an issue at https://github.com/pygitmirror/pygitmirror/issues with:

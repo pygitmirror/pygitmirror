@@ -14,6 +14,10 @@
 
 Clone, sync and migrate git repositories between GitHub, GitLab, Gitea, Gogs, Bitbucket and any other git server. A command, `git-mirror`, a page which runs on your own machine, and a Python library.
 
+![The page copies four repositories from one server to another: enter the servers, list the repositories, preview, run](https://raw.githubusercontent.com/pygitmirror/pygitmirror/master/docs/_static/page-demo.gif)
+
+Or from the command line:
+
 ```shell
 export GIT_MIRROR_SOURCE_TOKEN=...       # a GitHub token
 export GIT_MIRROR_DESTINATION_TOKEN=...  # a Gitea token
@@ -120,6 +124,20 @@ Without `--source` or `--destination` a host is plain, and the URL of a reposito
 git-mirror clone --source-url ssh://git@old.example.com:7999 \
     --destination-url https://git.example.com --org my-project --repo api
 ```
+
+## Is this the right tool?
+
+Often a server's own mirroring is enough, and then you need nothing else.
+
+| You want to | Use |
+| --- | --- |
+| keep a few repositories mirrored to or from a Gitea or Forgejo server you run | its built-in mirrors, which run on the server on a schedule. They are set up per repository, and a pull mirror only when the repository is created |
+| mirror a GitLab project elsewhere | GitLab's push mirrors, up to 10 per project. Its pull mirrors need a paid tier |
+| back up whole accounts on a schedule, with wikis, or to local folders or S3 | [gickup](https://github.com/cooperspencer/gickup), which has a schedule of its own and supports more hosts |
+| copy or move a whole organization between two servers, see first what would change, and be sure that nothing is overwritten | `pygitmirror`: `clone` refuses to overwrite, and `migrate` checks the copy and can archive the source |
+| do this from a page in the browser, or from Python | `pygitmirror` |
+
+`pygitmirror` does not copy wikis, issues, pull requests, releases or Git LFS files, and it has no schedule of its own: use `cron`. Checked in December 2026; corrections are welcome.
 
 ## Settings file
 

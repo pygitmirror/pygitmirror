@@ -50,7 +50,7 @@ def written_by_hand() -> list[Path]:
         text=True,
     ).stdout.splitlines()  # empty outside a git repository, as in a source distribution
     generated = ("uv.lock", "LICENSE", "OFL.txt")
-    binary = (".woff2", ".png", ".svg")
+    binary = (".woff2", ".png", ".gif", ".svg")
     return [
         ROOT / name
         for name in listed

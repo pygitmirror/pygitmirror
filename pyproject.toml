@@ -22,8 +22,12 @@ keywords = [
   "github",
   "gitlab",
   "gitea",
+  "forgejo",
+  "codeberg",
   "gogs",
   "bitbucket",
+  "backup",
+  "self-hosted",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",
