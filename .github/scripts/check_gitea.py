@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 from pygitmirror import Git, Host, Mirror, RepositoryRef, make_host
-from pygitmirror.git import list_refs
+from pygitmirror.git import default_branch, list_refs
 
 # Each image has a command of the same name as the server. Forgejo publishes
 # no "latest", so its major version is raised here by hand.
@@ -38,6 +38,7 @@ SETTINGS = {
 }
 API = RepositoryRef("acme", "api")
 NOTES = RepositoryRef("tester", "notes")
+DOCS = RepositoryRef("acme", "docs")
 
 failures: list[str] = []
 
@@ -126,6 +127,15 @@ def checks(source: Host, destination: Host, work: Path) -> None:
           info is not None and info.description == "The API" and not info.private)  # fmt: skip
     check("the branches and tags are equal", refs(destination, copy) == refs(source, API))
     check("a second clone changes nothing", not mirror.clone(API).changed)
+
+    # Servers prefer "main", and choose it themselves at the first push.
+    source.create_repository(DOCS, private=True)
+    push(DOCS, "refs/heads/*:refs/heads/*")
+    source.set_default_branch(DOCS, "dev")
+    mirror.clone(DOCS)
+    copied = destination.repository_url(mirror.destination_of(DOCS))
+    check("a new repository gets the default branch of the source",
+          default_branch(git, copied, destination.git_config()) == "dev")  # fmt: skip
 
     # The source rewrites its history, renames its default branch and drops one.
     commit("commit", "--quiet", "--amend", "--allow-empty", "--message=rewritten")

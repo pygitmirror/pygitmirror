@@ -59,6 +59,13 @@ Offered in the page. Forgejo shares the API.
   hidden without a token.
 * The same between two Forgejo servers of version 17.0.3. (verified
   2026-12-16, and by ``make check-forgejo`` on every pull request)
+* **A server notices a push after git has finished**, in a queue. At the
+  first push to a repository it chooses the default branch itself:
+  ``main`` if there is one. On Forgejo this replaces a default branch
+  which was set through the API until then, although the API had accepted
+  it. The repository is reported as ``empty`` until this is done, about a
+  second, so ``GiteaHost`` waits for that before it sets the default
+  branch. Gitea 28.4 kept the branch which was set. (verified 2026-12-16)
 * Forgejo publishes its image on ``codeberg.org`` without a ``latest``
   tag, so the check names a major version. Raise it when a new one is
   released. (verified 2026-12-16)

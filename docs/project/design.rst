@@ -106,7 +106,9 @@ whether to delete, and whether to verify and archive.
    be a branch which the source merely moved forward. Anything else is
    reported as diverged, before the push.
 7. **Push** the local mirror to the destination, with force for a sync.
-8. **Set the default branch** of the destination to that of the source.
+8. **Set the default branch** of the destination to that of the source. In
+   a repository which was just created it is always set, whatever the API
+   said at its creation, since a host may choose one at the first push.
 9. **Delete**, for a sync, what the source does not have. This is a second
    push, after step 8, because a host refuses to delete its default branch:
    when the source renamed its default branch, the new one has to be the

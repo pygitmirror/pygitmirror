@@ -145,6 +145,8 @@ def transfer(
             f"such as {plan.delete[0]}"
         )
     set_default = created or operation is not Operation.CLONE
+    # A host may choose another default branch at the first push.
+    known = None if created else info
 
     if plan.changes(prune=prune):
         with local_mirror() as mirror:
@@ -161,11 +163,11 @@ def transfer(
                 # source renamed its own, the new one is made the default
                 # before the old one is deleted.
                 if set_default:
-                    _copy_default_branch(git, source, destination, info, source_refs)
+                    _copy_default_branch(git, source, destination, known, source_refs)
                 if prune and plan.delete:
                     mirror.push(destination.url, destination.config, force=True, prune=True)
     elif set_default and not dry_run:
-        _copy_default_branch(git, source, destination, info, source_refs)
+        _copy_default_branch(git, source, destination, known, source_refs)
 
     if operation is Operation.MIGRATE and not dry_run:
         if list_refs(git, destination.url, destination.config) != source_refs:

@@ -7,6 +7,11 @@
 Fixed
 ~~~~~
 
+* A repository which is created on Forgejo gets the default branch of the
+  source. Forgejo replaced it with ``main``, or with another branch if
+  there was no ``main``, when the source used a different one. For a
+  repository which was copied before, a sync sets it right; note that a
+  sync also overwrites what differs at the destination.
 * A local mirror is deleted reliably. git could still be tidying it up in
   the background after the fetch, and a part of it was then left on the
   disk.
