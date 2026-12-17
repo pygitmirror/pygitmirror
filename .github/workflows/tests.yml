@@ -1,5 +1,6 @@
 name: Tests
 
+# The jobs on macOS are in tests-macos.yml.
 on:
   pull_request:
     branches: [master]
@@ -26,7 +27,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
       fail-fast: false
 

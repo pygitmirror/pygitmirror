@@ -183,3 +183,12 @@ The hosts
 
 **GitLab's "internal" visibility is copied as private.**
    It has no counterpart elsewhere, and private is the safe side.
+
+The workflows
+-------------
+
+**The tests on macOS are optional.**
+   They are in a workflow of their own, which is not required to merge, and
+   run the oldest and the newest version of Python only. macOS runners are
+   scarce: a job which gets none within 15 minutes fails its workflow, which
+   made the daily runs of ``Tests`` fail although no test did.
