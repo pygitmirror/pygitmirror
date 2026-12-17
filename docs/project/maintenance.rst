@@ -78,6 +78,16 @@ The page
   addresses and the folder were replaced by examples and the version was
   left out before the capture. Take all of them again when the look of the
   page changes; the README shows the dark ones.
+* **The recording in the README**, ``docs/_static/page-demo.gif``, was made
+  with Playwright at a width of 1000 and a scale of 1.5, in the dark theme:
+  a clone of four small repositories from Gitea to Forgejo, in containers
+  started as ``check_gitea.py`` does. It is a series of screenshots, each
+  with its own duration, not a video, which keeps it sharp and near 1 MB.
+  Pillow joined them with one palette of 96 colors and no dithering;
+  ImageMagick ran out of memory. The pointer was drawn by the recording
+  script, since a headless browser has none, and the addresses, the folder
+  and the disk space were replaced by examples. Record it again when the
+  look of the page changes.
 * **To look at the page without a screen**, run a headless browser in a
   container (``chromedp/headless-shell``, with its debugging port
   published) and drive it over its debugging protocol: set the width and
