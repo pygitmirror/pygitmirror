@@ -86,6 +86,10 @@ The page
   alike. The browser reaches a page on the machine as
   ``host.docker.internal``, which the page must be told to allow with
   ``--allow-host``.
+* **The pictures for GitHub** are captured in the same way from
+  ``docs/scripts/social_preview.html``, opened as a file; its first lines
+  say at which sizes. Take them again when the logo changes, and upload
+  them: GitHub has no request for either.
 * **Scripts and styles are served with** ``no-cache``. With a lifetime, a
   browser kept running the scripts of the version before.
 * **Setting a style from a script is allowed** by the content policy;

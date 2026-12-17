@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64" role="img" aria-label="git-mirror">
+  <rect width="64" height="64" rx="15" fill="#12111c"/>
+  <clipPath id="original"><path d="M0 0h30.6v64H0z"/></clipPath>
+  <clipPath id="copy"><path d="M33.4 0H64v64H33.4z"/></clipPath>
+  <g fill="none" stroke-width="6.4" stroke-linejoin="round">
+    <path d="M16 43V16.5l20 20" stroke="#f33777" clip-path="url(#original)"/>
+    <path d="M48 37V16.5l-20 20" stroke="#f2f1f7" clip-path="url(#copy)"/>
+  </g>
+  <circle cx="16" cy="43" r="7.4" fill="#f33777"/>
+  <circle cx="48" cy="43" r="5.3" fill="none" stroke="#f2f1f7" stroke-width="4.2"/>
+</svg>

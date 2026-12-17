@@ -96,6 +96,8 @@ def setup(app):  # type: ignore[no-untyped-def]
 html_theme = "furo"
 html_title = f"pygitmirror {_title_version}"
 html_static_path = ["_static"]
+html_logo = "_static/logo.svg"
+html_favicon = "_static/logo.svg"
 html_theme_options = {
     "source_repository": "https://github.com/pygitmirror/pygitmirror/",
     "source_branch": "master",

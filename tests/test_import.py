@@ -61,3 +61,10 @@ def written_by_hand() -> list[Path]:
 @pytest.mark.parametrize("path", written_by_hand(), ids=lambda path: str(path.relative_to(ROOT)))
 def test_no_file_is_long(path: Path) -> None:
     assert len(path.read_text(encoding="utf-8").splitlines()) <= MAX_LINES
+
+
+def test_the_logo_of_the_page_is_that_of_the_documentation() -> None:
+    logo = ROOT / "docs" / "_static" / "logo.svg"
+    if logo.is_file():  # absent in a source distribution without the documentation
+        mark = SOURCE / "web" / "static" / "mark.svg"
+        assert mark.read_text(encoding="utf-8") == logo.read_text(encoding="utf-8")
