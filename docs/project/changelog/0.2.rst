@@ -1,6 +1,14 @@
 0.2
 ===
 
+0.2.3 (2026-12-16)
+------------------
+
+Added
+~~~~~
+
+* A logo, in the header of the page, the documentation and the README.
+
 0.2.2 (2026-12-16)
 ------------------
 
