@@ -22,6 +22,7 @@ provider. The classes can be used directly as well:
 :class:`~pygitmirror.hosts.github_host.GitHubHost`,
 :class:`~pygitmirror.hosts.gitlab_host.GitLabHost`,
 :class:`~pygitmirror.hosts.gitea_host.GiteaHost`,
+:class:`~pygitmirror.hosts.gogs_host.GogsHost`,
 :class:`~pygitmirror.hosts.bitbucket_host.BitbucketHost` and
 :class:`~pygitmirror.hosts.plain_host.PlainHost`.
 

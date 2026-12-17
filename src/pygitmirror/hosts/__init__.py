@@ -8,6 +8,7 @@ from pygitmirror.hosts.gitea_host import GiteaHost
 from pygitmirror.hosts.github_host import GitHubHost
 from pygitmirror.hosts.github_style_host import GitHubStyleHost
 from pygitmirror.hosts.gitlab_host import GitLabHost
+from pygitmirror.hosts.gogs_host import GogsHost
 from pygitmirror.hosts.host import Host
 from pygitmirror.hosts.plain_host import PlainHost
 from pygitmirror.hosts.repository_info import RepositoryInfo
@@ -21,6 +22,7 @@ __all__ = [
     "GitHubStyleHost",
     "GitLabHost",
     "GiteaHost",
+    "GogsHost",
     "Host",
     "PlainHost",
     "RepositoryInfo",

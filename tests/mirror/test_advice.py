@@ -26,6 +26,11 @@ SAID = [
         "this project.\n ! [remote rejected] main -> main (pre-receive hook declined)",
         "Allow forced pushes",
     ),
+    (
+        "remote: error: refusing to delete the current branch: refs/heads/master\n"
+        " ! [remote rejected] master (deletion of the current branch prohibited)",
+        "does not delete its default branch",
+    ),
     ("error: unable to write file: No space left on device", "disk of the local copies is full"),
     ("remote: error: File big.bin is 150 MB; this exceeds the file size limit of 100 MB", "size"),
     ("remote: This repository is archived.", "archived"),

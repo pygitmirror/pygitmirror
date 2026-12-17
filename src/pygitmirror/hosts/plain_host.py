@@ -23,6 +23,7 @@ class PlainHost(Host):
     provider: ClassVar[str] = "plain"
     has_api: ClassVar[bool] = False
     can_archive: ClassVar[bool] = False
+    can_set_default_branch: ClassVar[bool] = False
     git_suffix: ClassVar[str] = ""
 
     def _unsupported(self, action: str) -> NoReturn:

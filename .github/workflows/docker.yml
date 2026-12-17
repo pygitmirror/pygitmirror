@@ -40,15 +40,19 @@ jobs:
   # The one test which uses real servers and real tokens: two servers in
   # containers, and clone, sync and migrate from one to the other.
   copy-between-servers:
-    name: Copy between two ${{ matrix.name }} servers
+    name: Copy between ${{ matrix.name }}
 
     strategy:
       matrix:
         include:
-          - name: Gitea
+          - name: two Gitea servers
             target: check-gitea
-          - name: Forgejo
+          - name: two Forgejo servers
             target: check-forgejo
+          - name: Gitea and Forgejo
+            target: check-gitea-forgejo
+          - name: Gogs and Gitea
+            target: check-gogs
       fail-fast: false
 
     runs-on: ubuntu-latest

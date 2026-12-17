@@ -10,7 +10,7 @@
 [![Docker image](https://img.shields.io/badge/docker-ghcr.io%2Fpygitmirror%2Fpygitmirror-2496ed?logo=docker&logoColor=white)](https://github.com/pygitmirror/pygitmirror/pkgs/container/pygitmirror)
 [![License](https://img.shields.io/pypi/l/pygitmirror)](https://github.com/pygitmirror/pygitmirror/blob/master/LICENSE)
 
-Clone, sync and migrate git repositories between GitHub, GitLab, Gitea, Bitbucket and any other git server. A command, `git-mirror`, a page which runs on your own machine, and a Python library.
+Clone, sync and migrate git repositories between GitHub, GitLab, Gitea, Gogs, Bitbucket and any other git server. A command, `git-mirror`, a page which runs on your own machine, and a Python library.
 
 ```shell
 export GIT_MIRROR_SOURCE_TOKEN=...       # a GitHub token
@@ -93,7 +93,7 @@ docker logs git-mirror    # shows the link to open
 
 - A repository passes through a copy on your machine, so the volume needs room for the largest repository, or for all of them if the copies are kept to make the next sync fast.
 - Inside the container, a server on your machine is `host.docker.internal`, not `localhost`.
-- The page offers Gitea, Forgejo, GitLab and plain git servers for now; the command has all hosts.
+- The page offers Gitea, Forgejo, Gogs, GitLab and plain git servers for now; the command has all hosts.
 
 See [the guide to the page](https://pygitmirror.readthedocs.io/en/latest/guide/web.html).
 
@@ -103,7 +103,8 @@ See [the guide to the page](https://pygitmirror.readthedocs.io/en/latest/guide/w
 | --- | --- | --- |
 | `github` | github.com, GitHub Enterprise Server | yes |
 | `gitlab` | gitlab.com, self-managed GitLab | yes |
-| `gitea` | Gitea, Forgejo | yes |
+| `gitea` | Gitea, Forgejo, Codeberg | yes |
+| `gogs` | Gogs; its API cannot set the default branch or archive | yes |
 | `bitbucket` | bitbucket.org | yes |
 | `plain` | any git server or local folder | no, the destination must exist |
 

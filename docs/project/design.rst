@@ -199,7 +199,9 @@ A host is one module in ``pygitmirror/hosts`` with one class:
 4. Implement ``get_repository``, ``create_repository``,
    ``list_repositories``, ``set_default_branch`` and
    ``archive_repository``. Set ``can_archive`` to ``False`` and raise
-   ``UnsupportedError`` if the service cannot archive.
+   ``UnsupportedError`` if the service cannot archive, and likewise
+   ``can_set_default_branch``: the result of an operation then names the
+   default branch which the user has to set.
 5. Add the class to ``PROVIDERS`` in ``_factory.py`` and export it.
 
 Nothing else changes: the operations and the command find the host by its

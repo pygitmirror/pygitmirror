@@ -23,8 +23,8 @@ Options
    * - ``--config FILE``
      - a settings file; see below
    * - ``--source PROVIDER``, ``--destination PROVIDER``
-     - the service: ``github``, ``gitlab``, ``gitea``, ``bitbucket`` or
-       ``plain``, which is the default
+     - the service: ``github``, ``gitlab``, ``gitea``, ``gogs``,
+       ``bitbucket`` or ``plain``, which is the default
    * - ``--source-url URL``, ``--destination-url URL``
      - the address of the server, when the provider has no default or you
        run your own

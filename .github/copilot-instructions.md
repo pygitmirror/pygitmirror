@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-`pygitmirror` copies git repositories from one server to another. It is a Python library, the `git-mirror` command, and a page served on the user's own machine, also as a small Docker image. The first version covers plain git servers, Gitea and GitLab.
+`pygitmirror` copies git repositories from one server to another. It is a Python library, the `git-mirror` command, and a page served on the user's own machine, also as a small Docker image. The first version covers plain git servers, Gitea with Forgejo and Gogs, and GitLab.
 
 ## What it is for
 
@@ -42,6 +42,8 @@ make format    # format and apply the safe lint fixes
 make serve     # run the page on this machine
 make check-gitea  # copy between two real Gitea servers in containers; needs Docker
 make check-forgejo  # the same with Forgejo
+make check-gitea-forgejo  # from Gitea to Forgejo and back
+make check-gogs  # from Gogs to Gitea and back
 make           # list all targets
 ```
 
@@ -57,7 +59,7 @@ The workflows in `.github/workflows` call make targets only. A step which needs 
 - **One sequence of steps for all operations**, in `mirror/_transfer.py`. Clone, sync and migrate differ only in whether they overwrite, delete, verify and archive.
 - **The order of the steps keeps a failure harmless**: nothing is deleted before everything was added, and the source is archived only after the copy was verified. A failed operation can be run again.
 - **The local mirror equals the source** after a fetch, holds branches and tags only, and stores no address or credential. It is a cache: it can be deleted at any time.
-- **A host is one class** derived from `Host`, registered in `hosts/_factory.py`. Operations must not test for a particular provider; they ask the host (`has_api`, `can_archive`).
+- **A host is one class** derived from `Host`, registered in `hosts/_factory.py`. Operations must not test for a particular provider; they ask the host (`has_api`, `can_archive`, `can_set_default_branch`).
 - **The page adds no ability.** Whatever it does, the library does; the page only collects input and shows results.
 
 ## Rules for every file

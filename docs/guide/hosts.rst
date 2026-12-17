@@ -2,7 +2,7 @@ Hosts
 =====
 
 A host is a server which holds repositories, together with the account
-used on it. ``pygitmirror`` knows four services and falls back to plain git
+used on it. ``pygitmirror`` knows five services and falls back to plain git
 for everything else.
 
 .. list-table::
@@ -28,11 +28,17 @@ for everything else.
      - yes
      - yes
    * - ``gitea``
-     - Gitea, and Forgejo, which shares its API
+     - Gitea, and Forgejo, which shares its API; gitea.com and Codeberg
      - organization or user
      - yes
      - yes
      - yes
+   * - ``gogs``
+     - Gogs
+     - organization or user
+     - yes
+     - yes
+     - no
    * - ``bitbucket``
      - bitbucket.org
      - workspace
@@ -46,7 +52,7 @@ for everything else.
      - no
      - no
 
-The URL of the server is needed for ``gitea``, ``plain`` and a server you
+The URL of the server is needed for ``gitea``, ``gogs``, ``plain`` and a server you
 run yourself; github.com, gitlab.com and bitbucket.org are the defaults of
 their providers.
 
@@ -74,6 +80,9 @@ It is used for the API and for git over HTTPS.
    * - ``gitea``
      - The ``repository`` scope with write access, and ``organization`` and
        ``user`` with read access.
+   * - ``gogs``
+     - Its tokens have no scopes: one may do what its user may do. Reading a
+       public repository needs no token, listing repositories always does.
    * - ``bitbucket``
      - A workspace, project or repository access token with the
        ``repository:write`` and ``repository:admin`` scopes: give the token
@@ -123,6 +132,8 @@ configuration, as for any git command.
 Use it for Bitbucket Data Center, Azure DevOps, Gerrit and bare
 repositories in a folder.
 
+.. _limits-of-the-hosts:
+
 Limits of the hosts
 -------------------
 
@@ -130,9 +141,17 @@ Limits of the hosts
   rewrites it is refused until forced pushes are allowed for that branch.
 * **GitLab** has a visibility between private and public, "internal". It is
   copied as private.
-* **Bitbucket** cannot archive a repository.
+* **Bitbucket** and **Gogs** cannot archive a repository.
+* **Gogs** cannot change the default branch through its API, and a new
+  repository has the one its server is set to, which is ``master`` unless
+  the administrator changed it. Until the default branch exists, a plain
+  ``git clone`` of the copy checks out nothing. When the default branch of
+  the source is another one, the result names it: choose it in the settings
+  of the repository on the server. Do the same when the source renames its
+  default branch; until then a sync cannot delete the old one.
+* **Gogs** lists only the public repositories of another user.
 * **GitHub** refuses a push with a file larger than 100 MB, which other
   hosts accept.
 
-Only the reading requests were tried against the public servers; see
+Only reading was tried on the public servers; see
 :doc:`/project/host-notes` for what was and was not verified, host by host.

@@ -17,7 +17,7 @@ run. It is for one person on their own machine.
 
 .. note::
 
-   The page offers Gitea and Forgejo, GitLab, and plain git servers. The
+   The page offers Gitea and Forgejo, Gogs, GitLab, and plain git servers. The
    other hosts of the library are added to it one by one, as each is
    verified; see the :doc:`/project/roadmap`. The command has all of them.
 
@@ -186,6 +186,9 @@ git or the server said behind "What the server said".
    * - The server protects this branch
      - allow forced pushes for the branch at the destination, then sync
        again; GitLab protects the default branch of new projects
+   * - The destination does not delete its default branch
+     - the source has another default branch now. On Gogs, choose the same
+       one in the settings of the repository, then sync again
    * - The destination differs from the source
      - the destination has commits the source does not have. Use sync to
        overwrite them, or keep them and do not copy this repository

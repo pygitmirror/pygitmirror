@@ -73,15 +73,22 @@ class FolderHost(Host):
 
     provider: ClassVar[str] = "folder"
 
-    def __init__(self, url: str, *, can_archive: bool = True) -> None:
+    def __init__(
+        self, url: str, *, can_archive: bool = True, can_set_default_branch: bool = True
+    ) -> None:
         super().__init__(url=url)
         self.archivable = can_archive
+        self.default_settable = can_set_default_branch
         self.archived: list[RepositoryRef] = []
         self.created: dict[RepositoryRef, RepositoryInfo] = {}
 
     @property
     def can_archive(self) -> bool:  # type: ignore[override]
         return self.archivable
+
+    @property
+    def can_set_default_branch(self) -> bool:  # type: ignore[override]
+        return self.default_settable
 
     def _path(self, repository: RepositoryRef) -> Path:
         return Path(self.repository_url(repository))

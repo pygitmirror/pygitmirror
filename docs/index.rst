@@ -36,7 +36,7 @@ pygitmirror
     :alt: License
 
 ``pygitmirror`` copies git repositories from one host to another: GitHub,
-GitLab, Gitea, Bitbucket, or any git server. It is a command, ``git-mirror``,
+GitLab, Gitea, Gogs, Bitbucket, or any git server. It is a command, ``git-mirror``,
 a :doc:`page <guide/web>` which runs on your own machine, and a Python
 library with the same abilities.
 

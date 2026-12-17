@@ -16,7 +16,7 @@ REPO = RepositoryRef("owner", "name")
 
 
 def test_make_host() -> None:
-    assert set(PROVIDERS) == {"plain", "github", "gitlab", "gitea", "bitbucket"}
+    assert set(PROVIDERS) == {"plain", "github", "gitlab", "gitea", "gogs", "bitbucket"}
     assert isinstance(make_host("GitHub"), GitHubHost)
     with pytest.raises(ConfigError, match="unknown provider"):
         make_host("sourceforge")

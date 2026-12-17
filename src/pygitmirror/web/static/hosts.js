@@ -2,15 +2,31 @@
 
 import { el } from "./dom.js";
 
-const LABELS = { gitea: "Gitea or Forgejo", gitlab: "GitLab", plain: "Any git server" };
+const LABELS = {
+  gitea: "Gitea or Forgejo",
+  gogs: "Gogs",
+  gitlab: "GitLab",
+  plain: "Any git server",
+};
 const URL_HINTS = {
   gitea: "http://localhost:3000",
+  gogs: "https://gogs.example.com",
   gitlab: "https://gitlab.com",
   plain: "https://git.example.com",
 };
 
 function field(label, input) {
   return el("label", {}, label, input);
+}
+
+// What the service cannot do from here, for the end which it matters at.
+function limits(chosen, role) {
+  if (role === "source") {
+    return chosen.can_archive ? "" : " The source of a migration cannot be archived from here.";
+  }
+  return chosen.can_set_default_branch
+    ? ""
+    : " The default branch cannot be set from here: the results say which one to choose on the server.";
 }
 
 // Fill a fieldset with the fields of a host, and return a function which
@@ -40,7 +56,7 @@ export function buildHost(fieldset, providers) {
     urlField.firstChild.textContent = chosen.default_url ? "Address, if it is your own server" : "Address";
     tokenField.firstChild.textContent = chosen.has_api ? "Access token" : "Access token, if it needs one";
     note.textContent = chosen.has_api
-      ? "Repositories are created when they are missing."
+      ? `Repositories are created when they are missing.${limits(chosen, role)}`
       : "Reached through git only: repositories cannot be listed or created, " +
         "so the destination repository must exist. Its address is this address, " +
         "the owner and the name.";

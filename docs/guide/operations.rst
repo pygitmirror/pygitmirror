@@ -101,7 +101,8 @@ source. Run it again to catch up.
 
 * ``--no-prune`` keeps the branches and tags which the source does not have.
 * The default branch of the destination follows that of the source, also
-  when the source renames it.
+  when the source renames it. On Gogs it has to be set by hand; see
+  :ref:`limits-of-the-hosts`.
 * A source which has no branches or tags at all does not empty the
   destination: the sync fails. An empty source is more often a mistake than
   an intention.
@@ -125,7 +126,7 @@ source.
 
 With ``--archive-source`` the source is then made read-only, so that nobody
 keeps pushing to the old place. This is the last step, done only when the
-check passed. Bitbucket and plain git servers cannot archive, which is
+check passed. Bitbucket, Gogs and plain git servers cannot archive, which is
 reported before anything is copied.
 
 A migration can be repeated: one which was interrupted continues where it

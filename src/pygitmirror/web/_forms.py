@@ -11,7 +11,7 @@ from pygitmirror.repository_ref import RepositoryRef
 
 #: The providers the page offers, in its order. Others are added as they
 #: are verified against a real server; see the roadmap.
-OFFERED = ("gitea", "gitlab", "plain")
+OFFERED = ("gitea", "gogs", "gitlab", "plain")
 
 #: The most repositories one job may name.
 MAX_REPOSITORIES = 500
