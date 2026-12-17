@@ -42,6 +42,19 @@ class Endpoint(NamedTuple):
         return self.host.git_config()
 
 
+def _refuse_another_name(destination: Endpoint, info: RepositoryInfo) -> None:
+    """Refuse a destination which the host knows under another name.
+
+    After a rename a host answers under the old name too, and so does git:
+    the operation would change a repository which the user did not name.
+    """
+    if info.ref.path.lower() != destination.ref.path.lower():
+        raise ConfigError(
+            f"{destination.ref} at {destination.host.url} was renamed to {info.ref}; "
+            "name that one as the destination to write to it, or choose another name"
+        )
+
+
 def _ensure_exists(
     source: Endpoint, destination: Endpoint, dry_run: bool
 ) -> tuple[RepositoryInfo | None, bool]:
@@ -50,6 +63,7 @@ def _ensure_exists(
         return None, False
     info = destination.host.get_repository(destination.ref)
     if info is not None:
+        _refuse_another_name(destination, info)
         return info, False
     if dry_run:
         return None, True

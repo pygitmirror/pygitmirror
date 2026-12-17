@@ -151,7 +151,12 @@ Limits of the hosts
   default branch; until then a sync cannot delete the old one.
 * **Gogs** lists only the public repositories of another user.
 * **GitHub** refuses a push with a file larger than 100 MB, which other
-  hosts accept.
+  hosts accept. Copying a repository with GitHub Actions workflows needs a
+  token with the ``workflow`` scope.
+* **A renamed repository** still answers under its old name on GitHub,
+  GitLab and others. A destination given by its old name is refused, and
+  the message says the new one. A plain git server cannot be checked like
+  this, as it has no API.
 
 Only reading was tried on the public servers; see
 :doc:`/project/host-notes` for what was and was not verified, host by host.

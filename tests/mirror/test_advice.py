@@ -34,6 +34,32 @@ SAID = [
     ("error: unable to write file: No space left on device", "disk of the local copies is full"),
     ("remote: error: File big.bin is 150 MB; this exceeds the file size limit of 100 MB", "size"),
     ("remote: This repository is archived.", "archived"),
+    (
+        "remote: This repository was archived so it is read-only.\n"
+        "fatal: unable to access 'x': The requested URL returned error: 403",
+        "Unarchive it",
+    ),
+    (
+        " ! [remote rejected] main -> main (refusing to allow a Personal Access Token to "
+        "create or update workflow `.github/workflows/x.yml` without `workflow` scope)",
+        '"workflow" scope',
+    ),
+    (
+        "remote: The `acme' organization has enabled or enforced SAML SSO. To access\n"
+        "fatal: unable to access 'x': The requested URL returned error: 403",
+        "single sign-on",
+    ),
+    (
+        "remote: error: GH013: Repository rule violations found for refs/heads/main.\n"
+        "remote: - GITHUB PUSH PROTECTION\nremote: - Push cannot contain secrets",
+        "looks like a secret",
+    ),
+    (
+        "remote: error: GH013: Repository rule violations found for refs/heads/main.\n"
+        " ! [remote rejected] main -> main (push declined due to repository rule violations)",
+        "refuses the push",
+    ),
+    ("remote: fatal: pack exceeds maximum allowed size", "in one push"),
     ("fatal: unable to access 'x': Could not resolve host: git.example.com", "cannot be reached"),
     ("fatal: unable to access 'x': Failed to connect to localhost port 3000", "host.docker"),
     (" ! [remote rejected] main -> main (pre-receive hook declined)", "refused the push"),
@@ -73,6 +99,13 @@ def test_git_which_cannot_run() -> None:
 def test_what_an_api_answers_is_explained(status: int, expected: str) -> None:
     advice = advise(ApiError(f"POST http://x answered {status}", status))
     assert advice is not None and expected in advice
+
+
+def test_a_403_is_not_always_a_missing_permission() -> None:
+    limited = advise(ApiError("GET x answered 403: API rate limit exceeded for user", 403))
+    assert limited is not None and "Wait a while" in limited
+    sso = advise(ApiError("GET x answered 403: Resource protected by SAML enforcement", 403))
+    assert sso is not None and "single sign-on" in sso
 
 
 def test_errors_which_explain_themselves_get_no_advice() -> None:
