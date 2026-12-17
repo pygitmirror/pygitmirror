@@ -37,10 +37,24 @@ jobs:
       - name: Check the image
         run: make docker-check
 
-  # The one test which uses real servers and real tokens: two Gitea servers
-  # in containers, and clone, sync and migrate from one to the other.
-  copy-between-gitea-servers:
-    name: Copy between two Gitea servers
+  # The one test which uses real servers and real tokens: two servers in
+  # containers, and clone, sync and migrate from one to the other.
+  copy-between-servers:
+    name: Copy between ${{ matrix.name }}
+
+    strategy:
+      matrix:
+        include:
+          - name: two Gitea servers
+            target: check-gitea
+          - name: two Forgejo servers
+            target: check-forgejo
+          - name: Gitea and Forgejo
+            target: check-gitea-forgejo
+          - name: Gogs and Gitea
+            target: check-gogs
+      fail-fast: false
+
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -56,13 +70,13 @@ jobs:
       - name: Install dependencies
         run: make install
 
-      - name: Copy between two Gitea servers
-        run: make check-gitea
+      - name: Copy between two servers
+        run: make ${{ matrix.target }}
 
   publish:
     name: Publish the image to the GitHub registry
     if: github.event_name == 'release'
-    needs: [build-and-check, copy-between-gitea-servers]
+    needs: [build-and-check, copy-between-servers]
     runs-on: ubuntu-latest
     timeout-minutes: 30
 

@@ -120,6 +120,7 @@ class WebApp:
                     "name": name,
                     "has_api": PROVIDERS[name].has_api,
                     "can_archive": PROVIDERS[name].can_archive,
+                    "can_set_default_branch": PROVIDERS[name].can_set_default_branch,
                     "default_url": PROVIDERS[name].default_url,
                 }
                 for name in _forms.OFFERED

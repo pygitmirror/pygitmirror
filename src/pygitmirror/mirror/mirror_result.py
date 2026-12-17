@@ -25,6 +25,9 @@ class MirrorResult:
         deleted, or would be in a dry run
     :param archived: whether the source was archived
     :param dry_run: whether nothing was changed
+    :param default_branch_to_set: the default branch of the source, when the
+        destination has another one and its host cannot change it, so that
+        the user has to; in a dry run also when that is not known yet
     :param error: why the operation failed, or ``None`` if it succeeded;
         set only by :meth:`~pygitmirror.mirror.mirror.Mirror.run`, as the
         other methods raise
@@ -38,6 +41,7 @@ class MirrorResult:
     pruned: bool = False
     archived: bool = False
     dry_run: bool = False
+    default_branch_to_set: str | None = None
     error: GitMirrorError | None = None
 
     @property
@@ -77,6 +81,7 @@ class MirrorResult:
             "pruned": self.pruned,
             "archived": self.archived,
             "dry_run": self.dry_run,
+            "default_branch_to_set": self.default_branch_to_set,
             "ok": self.ok,
             "changed": self.changed,
             "error": None if self.error is None else str(self.error),
@@ -103,4 +108,13 @@ class MirrorResult:
         if self.archived:
             parts.append("source archived")
         outcome = ", ".join(parts) or "up to date"
-        return f"{title}: {'would be: ' if self.dry_run and parts else ''}{outcome}"
+        if self.dry_run and parts:
+            outcome = f"would be: {outcome}"
+        if self.default_branch_to_set is not None:
+            # What a repository which does not exist yet will have is not known.
+            verb = "may have" if self.dry_run and self.created else "has"
+            outcome += (
+                f"; the default branch {verb} to be set to {self.default_branch_to_set} "
+                "by hand on the server"
+            )
+        return f"{title}: {outcome}"

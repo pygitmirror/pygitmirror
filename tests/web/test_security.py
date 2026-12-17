@@ -91,8 +91,8 @@ def test_methods_and_unknown_paths(client: Client) -> None:
 
 def test_the_session_names_what_the_page_offers(client: Client) -> None:
     providers = body(client.get("/api/session"))["providers"]
-    assert [item["name"] for item in providers] == ["gitea", "gitlab", "plain"]
-    assert providers[1]["default_url"] == "https://gitlab.com" and providers[2]["has_api"] is False
+    assert [item["name"] for item in providers] == ["gitea", "gogs", "gitlab", "plain"]
+    assert providers[2]["default_url"] == "https://gitlab.com" and providers[3]["has_api"] is False
 
 
 def test_keys_are_long_and_random() -> None:

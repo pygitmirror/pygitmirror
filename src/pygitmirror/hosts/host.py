@@ -42,6 +42,8 @@ class Host(ABC):
     has_api: ClassVar[bool] = True
     #: Whether a repository can be made read-only through the API.
     can_archive: ClassVar[bool] = True
+    #: Whether the default branch can be changed through the API.
+    can_set_default_branch: ClassVar[bool] = True
     #: The user name which the service expects with a token for git.
     git_username: ClassVar[str] = "git"
     #: What follows the path of a repository in its git URL.
@@ -168,7 +170,7 @@ class Host(ABC):
         :param repository: the repository
         :param branch: the name of a branch which exists in it
         :raises ApiError: if the request fails
-        :raises UnsupportedError: if the host has no API
+        :raises UnsupportedError: if the host cannot change it
         """
 
     @abstractmethod

@@ -17,7 +17,7 @@ run. It is for one person on their own machine.
 
 .. note::
 
-   The page offers Gitea and Forgejo, GitLab, and plain git servers. The
+   The page offers Gitea and Forgejo, Gogs, GitLab, and plain git servers. The
    other hosts of the library are added to it one by one, as each is
    verified; see the :doc:`/project/roadmap`. The command has all of them.
 
@@ -138,11 +138,32 @@ Using it
 2. **Repositories.** Enter the owner at the source. "List repositories"
    fills in every repository of the owner; remove the lines you do not
    want, or type the names. Enter another owner for the destination when
-   it is not named the same there.
+   it is not named the same there; it must exist, as it is not created. On
+   GitLab an owner is a group, which may be nested: ``group/subgroup``.
+
+   .. image:: /_static/page-servers-light.png
+      :class: only-light
+      :width: 100%
+      :alt: The forms for the source and the destination, each with its kind, address and token, and the list of repositories to copy
+
+   .. image:: /_static/page-servers-dark.png
+      :class: only-dark
+      :width: 100%
+      :alt: The forms for the source and the destination, each with its kind, address and token, and the list of repositories to copy
+
 3. **Operation.** Choose clone, sync or migrate; :doc:`operations` explains
    the difference.
-   On GitLab an owner is a group, which may be nested: ``group/subgroup``.
-   The owner at the destination must exist; it is not created.
+
+   .. image:: /_static/page-operation-light.png
+      :class: only-light
+      :width: 100%
+      :alt: The choice between clone, sync and migrate, the local copies with the space they use, and the buttons Preview and Run
+
+   .. image:: /_static/page-operation-dark.png
+      :class: only-dark
+      :width: 100%
+      :alt: The choice between clone, sync and migrate, the local copies with the space they use, and the buttons Preview and Run
+
 4. **Preview** reads both servers and shows what would be created, updated
    and deleted, without changing anything. **Run** does it.
 
@@ -186,6 +207,9 @@ git or the server said behind "What the server said".
    * - The server protects this branch
      - allow forced pushes for the branch at the destination, then sync
        again; GitLab protects the default branch of new projects
+   * - The destination does not delete its default branch
+     - the source has another default branch now. On Gogs, choose the same
+       one in the settings of the repository, then sync again
    * - The destination differs from the source
      - the destination has commits the source does not have. Use sync to
        overwrite them, or keep them and do not copy this repository

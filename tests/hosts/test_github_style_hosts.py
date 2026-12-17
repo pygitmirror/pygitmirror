@@ -111,10 +111,11 @@ def test_list_without_a_token(provider: str, url: str | None, api: str, size: st
 @pytest.mark.parametrize(("provider", "url", "api", "size"), CASES)
 def test_changes(provider: str, url: str | None, api: str, size: str) -> None:
     host: Host
-    host, transport = _host(provider, url, {("PATCH", f"{api}/repos/owner/name"): DATA})
+    path = f"{api}/repos/owner/name"
+    host, transport = _host(provider, url, {("GET", path): DATA, ("PATCH", path): DATA})
     host.set_default_branch(REPO, "dev")
     host.archive_repository(REPO)
-    assert [body for _, _, body in transport.requests] == [
+    assert [body for method, _, body in transport.requests if method == "PATCH"] == [
         {"default_branch": "dev"},
         {"archived": True},
     ]

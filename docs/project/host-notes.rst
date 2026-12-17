@@ -57,11 +57,61 @@ Offered in the page. Forgejo shares the API.
   visibility and the default branch carried over; following a renamed
   default branch; archiving the source; and that a private repository is
   hidden without a token.
-* The same through the page running in its image, with the servers
+* The same between two Forgejo servers of version 17.0.3. (verified
+  2026-12-16, and by ``make check-forgejo`` on every pull request)
+* **A server notices a push after git has finished**, in a queue. At the
+  first push to a repository it chooses the default branch itself:
+  ``main`` if there is one. On Forgejo this replaces a default branch
+  which was set through the API until then, although the API had accepted
+  it. The repository is reported as ``empty`` until this is done, about a
+  second, so ``GiteaHost`` waits for that before it sets the default
+  branch. Gitea 28.4 kept the branch which was set. (verified 2026-12-16)
+* Forgejo publishes its image on ``codeberg.org`` without a ``latest``
+  tag, so the check names a major version. Raise it when a new one is
+  released. (verified 2026-12-16)
+* Between Gitea servers also through the page running in its image, with the servers
   reached by their container names. (verified 2026-11-25)
 * An organization or user which does not exist is not created: the
   destination owner must exist. (verified 2026-11-25)
-* **Not verified:** git over SSH, Forgejo, and a server behind HTTPS.
+* From Gitea 28.4 to Forgejo 17.0.3 and back, with the same checks.
+  (verified 2026-12-16, and by ``make check-gitea-forgejo`` on every pull
+  request)
+* **Codeberg** runs Forgejo, and **gitea.com** runs Gitea. Without a
+  token, over HTTPS: reading and listing for organizations and users, and
+  migrating a public repository of each to Gitea and to Gogs in
+  containers, with equal branches and tags. (verified 2026-12-16)
+* **Not verified:** git over SSH, a token sent over HTTPS, and writing to
+  Codeberg or gitea.com, which needs an account there.
+
+Gogs
+----
+
+Offered in the page. Gitea began as a copy of Gogs, and the two APIs have
+grown apart since. Everything here is about version 0.14.4 in a container.
+
+* API at ``/api/v1``; the token is sent as ``Authorization: token …``. For
+  git over HTTP it is the password, with any user name. Tokens have no
+  scopes. (verified 2026-12-16)
+* A repository is created below ``/org/{name}/repos``, in the singular, or
+  ``/user/repos``. For an owner which does not exist, and for a name which
+  is taken, the answer is 500, so ``GogsHost`` asks for the owner first.
+  (verified 2026-12-16)
+* Lists need a token, have no pages, and the one of the account has the
+  repositories shared with it too. (verified 2026-12-16) Of another user it
+  has the public ones only. (from its source code, not tried)
+* **No request changes a repository**: the default branch cannot be set,
+  nor a repository archived. (verified 2026-12-16)
+* **A new repository has the default branch of the server**, ``master``
+  unless ``DEFAULT_BRANCH`` is set, whatever is pushed to it. If there is
+  no such branch, ``HEAD`` names one which does not exist. Deleting the
+  default branch is refused by git. (verified 2026-12-16)
+* There is no request for the version. (verified 2026-12-16)
+* Clone, sync and migrate from Gogs to Gogs, Gitea and Forgejo, and from
+  Gitea and Forgejo to Gogs, with tokens; from Gitea also through the
+  page. (verified 2026-12-16; with Gitea, both ways, by ``make
+  check-gogs`` on every pull request)
+* **Not verified:** git over SSH, a server behind HTTPS, and versions
+  before 0.14.
 
 GitHub
 ------

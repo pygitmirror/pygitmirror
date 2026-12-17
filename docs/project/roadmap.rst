@@ -11,12 +11,12 @@ before the next.**
 Now: the first version
 ----------------------
 
-The first version copies between plain git servers, Gitea or Forgejo, and
-GitLab, in any combination. Each was run against a real server with
-tokens; the Gitea copy is repeated on every pull request. It is released,
-with the image in the GitHub registry. What is still missing from it:
+The first version copies between plain git servers, Gitea or Forgejo, Gogs,
+and GitLab, in any combination. Each was run against a real server with
+tokens; the copies between Gitea, Forgejo and Gogs servers are repeated on
+every pull request. It is released, with the image in the
+GitHub registry. What is still missing from it:
 
-* **Forgejo**, which shares the API: run the same check against it.
 * **Syncs to GitLab.** GitLab protects the default branch of a new
   project, and refuses a sync which rewrites it. The failure now says
   which setting to change; decide whether a sync may change it itself.
@@ -52,15 +52,15 @@ order:
 
 1. **GitHub**, which is in the library and waits for verification
 2. **Bitbucket Cloud**, likewise
-3. **gitlab.com and Codeberg**, the public servers of hosts which are
-   verified on servers of our own: verification only
-4. **Gogs**
-5. **Bitbucket Data Center**, which has an API of its own
-6. **Azure DevOps**
-7. **Gitee**
-8. **OneDev**
-9. **SourceHut**
-10. **AWS CodeCommit**
+3. **gitlab.com, gitea.com and Codeberg with a token**, the public servers
+   of hosts which are verified on servers of our own. Reading gitea.com and
+   Codeberg is verified; writing needs an account on each.
+4. **Bitbucket Data Center**, which has an API of its own
+5. **Azure DevOps**
+6. **Gitee**
+7. **OneDev**
+8. **SourceHut**
+9. **AWS CodeCommit**
 
 More to copy, once the hosts are stable
 ---------------------------------------

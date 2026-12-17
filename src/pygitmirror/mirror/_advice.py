@@ -11,6 +11,12 @@ _URL = re.compile(r"(?:https?|ssh)://[^\s'\"]+")
 #: the repository the command was about.
 _GIT = (
     (
+        ("refusing to delete the current branch", "deletion of the current branch prohibited"),
+        "The destination does not delete its default branch, which the source no longer "
+        "has. Choose the default branch of the source in the settings of the repository "
+        "at the destination, then sync again; everything else was copied.",
+    ),
+    (
         ("protected branch",),
         "The server protects this branch against being overwritten. Allow forced pushes "
         "for it in the settings of the repository at the destination, then sync again. "

@@ -64,6 +64,27 @@ def _ensure_exists(
     return info, True
 
 
+def _default_of_source(git: Git, source: Endpoint, source_refs: Mapping[str, str]) -> str | None:
+    """Return the default branch of the source, unless the branch does not exist."""
+    branch = default_branch(git, source.url, source.config)
+    return branch if f"{_BRANCHES}{branch}" in source_refs else None
+
+
+def _default_branch_to_set(
+    git: Git,
+    source: Endpoint,
+    destination: Endpoint,
+    source_refs: Mapping[str, str],
+    exists: bool,
+) -> str | None:
+    """Return the default branch which the user has to set, if the host cannot."""
+    if not destination.host.has_api or destination.host.can_set_default_branch:
+        return None
+    branch = _default_of_source(git, source, source_refs)
+    info = destination.host.get_repository(destination.ref) if exists else None
+    return None if info is not None and info.default_branch == branch else branch
+
+
 def _copy_default_branch(
     git: Git,
     source: Endpoint,
@@ -72,10 +93,10 @@ def _copy_default_branch(
     source_refs: Mapping[str, str],
 ) -> None:
     """Make the default branch of the source the one of the destination."""
-    if not destination.host.has_api:
+    if not destination.host.can_set_default_branch:
         return
-    branch = default_branch(git, source.url, source.config)
-    if branch is None or f"{_BRANCHES}{branch}" not in source_refs:
+    branch = _default_of_source(git, source, source_refs)
+    if branch is None:
         return
     if info is not None and info.default_branch == branch:
         return
@@ -145,6 +166,8 @@ def transfer(
             f"such as {plan.delete[0]}"
         )
     set_default = created or operation is not Operation.CLONE
+    # A host may choose another default branch at the first push.
+    known = None if created else info
 
     if plan.changes(prune=prune):
         with local_mirror() as mirror:
@@ -161,11 +184,16 @@ def transfer(
                 # source renamed its own, the new one is made the default
                 # before the old one is deleted.
                 if set_default:
-                    _copy_default_branch(git, source, destination, info, source_refs)
+                    _copy_default_branch(git, source, destination, known, source_refs)
                 if prune and plan.delete:
                     mirror.push(destination.url, destination.config, force=True, prune=True)
     elif set_default and not dry_run:
-        _copy_default_branch(git, source, destination, info, source_refs)
+        _copy_default_branch(git, source, destination, known, source_refs)
+
+    to_set = None
+    if set_default:
+        exists = not (created and dry_run)
+        to_set = _default_branch_to_set(git, source, destination, source_refs, exists)
 
     if operation is Operation.MIGRATE and not dry_run:
         if list_refs(git, destination.url, destination.config) != source_refs:
@@ -182,4 +210,5 @@ def transfer(
         pruned=prune and bool(plan.delete),
         archived=archive_source and not dry_run,
         dry_run=dry_run,
+        default_branch_to_set=to_set,
     )

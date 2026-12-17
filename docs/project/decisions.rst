@@ -150,9 +150,18 @@ The page
    mirror has a lock, the page refuses a second job.
 
 **The page offers a host only once it is verified.**
-   The library has classes for four services, tested against stand-ins.
+   The library has classes for five services, tested against stand-ins.
    The page started with Gitea, GitLab and plain git servers, which were
-   run against real servers, and gains the others one by one. A page invites people who cannot read a traceback.
+   run against real servers, and gains the others one by one. A page
+   invites people who cannot read a traceback.
+
+**What a server cannot do is reported, not refused.**
+   The API of Gogs cannot change the default branch. The copy is complete
+   otherwise, so the operation succeeds and its result names the branch to
+   set by hand, every time until it is set. Refusing would make Gogs
+   useless as a destination, and silence would leave a repository which
+   checks out nothing. Archiving is different: the user asked for it, so a
+   server which cannot do it is refused before anything is copied.
 
 **Port 47417.**
    The usual ports of local servers, such as 3000, 8000 and 8080, belong

@@ -1,6 +1,42 @@
 0.2
 ===
 
+0.2.2 (2026-12-16)
+------------------
+
+Added
+~~~~~
+
+* **Gogs**, as the provider ``gogs``, in the command, the library and the
+  page. Its API cannot archive a repository or change the default branch.
+  When the copy has another default branch than the source, the result says
+  which one to set by hand; the library has it as
+  ``MirrorResult.default_branch_to_set``.
+* A sync which fails because the destination does not delete its default
+  branch says what to do.
+
+Fixed
+~~~~~
+
+* A repository which is created on Forgejo gets the default branch of the
+  source. Forgejo replaced it with ``main``, or with another branch if
+  there was no ``main``, when the source used a different one. For a
+  repository which was copied before, a sync sets it right; note that a
+  sync also overwrites what differs at the destination.
+* A local mirror is deleted reliably. git could still be tidying it up in
+  the background after the fetch, and a part of it was then left on the
+  disk.
+
+Project
+~~~~~~~
+
+* The whole Gitea family is verified: clone, sync and migrate run between
+  real Gitea, Forgejo and Gogs servers on every pull request. Public
+  repositories were copied from Codeberg and gitea.com.
+* The README and the guide to the page show every step of it in pictures.
+* The tests on macOS are in an optional workflow of their own, so that a
+  missing runner no longer fails ``Tests``.
+
 0.2.1 (2026-11-26)
 ------------------
 

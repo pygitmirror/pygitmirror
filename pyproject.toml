@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pygitmirror"
 dynamic = ["version"]
-description = "Clone, sync and migrate git repositories between GitHub, GitLab, Gitea and Bitbucket"
+description = "Clone, sync and migrate git repositories between GitHub, GitLab, Gitea, Gogs and Bitbucket"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -22,6 +22,7 @@ keywords = [
   "github",
   "gitlab",
   "gitea",
+  "gogs",
   "bitbucket",
 ]
 classifiers = [

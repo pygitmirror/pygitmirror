@@ -1,9 +1,17 @@
 """Gitea and the servers which share its API."""
 
+import time
 from typing import ClassVar
 
 from pygitmirror._compat import override
+from pygitmirror.errors import ApiError
 from pygitmirror.hosts.github_style_host import GitHubStyleHost
+from pygitmirror.repository_ref import RepositoryRef
+
+#: How long to wait for the server to notice the first push, and how often
+#: to ask, in seconds.
+_PATIENCE = 60.0
+_INTERVAL = 0.25
 
 
 class GiteaHost(GitHubStyleHost):
@@ -28,3 +36,25 @@ class GiteaHost(GitHubStyleHost):
     @override
     def _own_repositories(self) -> tuple[str, dict[str, str | int]]:
         return "/user/repos", {}
+
+    @override
+    def set_default_branch(self, repository: RepositoryRef, branch: str) -> None:
+        self._wait_for_first_push(repository)
+        super().set_default_branch(repository, branch)
+
+    def _wait_for_first_push(self, repository: RepositoryRef) -> None:
+        """Wait until the server no longer takes a repository for an empty one.
+
+        The server looks at a push after git has finished. At the first one
+        it chooses a default branch itself, and Forgejo replaces the one
+        which was set until then.
+        """
+        deadline = time.monotonic() + _PATIENCE
+        while self._api.request("GET", f"/repos/{repository.path}").body.get("empty"):
+            if time.monotonic() >= deadline:
+                raise ApiError(
+                    f"{self.url} still reports {repository} as empty after the push, so its "
+                    "default branch was not set; sync it once the server has caught up",
+                    status=200,
+                )
+            time.sleep(_INTERVAL)
