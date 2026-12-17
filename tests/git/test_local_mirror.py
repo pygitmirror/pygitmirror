@@ -63,6 +63,17 @@ def test_delete_removes_read_only_files(shop: Workshop, tmp_path: Path) -> None:
     assert other.is_dir()
 
 
+def test_fetch_leaves_nothing_running(
+    shop: Workshop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Maintenance in the background would race with deleting the mirror.
+    trace = tmp_path / "trace"
+    monkeypatch.setenv("GIT_TRACE", str(trace))
+    LocalMirror(tmp_path / "mirror.git", Git()).fetch(str(shop.bare))
+    assert "--auto" in trace.read_text()
+    assert "--detach" not in trace.read_text()
+
+
 def test_push(shop: Workshop, tmp_path: Path) -> None:
     destination = tmp_path / "destination.git"
     destination.mkdir()

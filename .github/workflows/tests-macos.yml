@@ -1,0 +1,56 @@
+name: Tests on macOS
+
+# Optional: macOS runners are scarce, and a job which gets none fails its
+# workflow. Apart from Tests, that neither fails its run nor blocks a merge.
+on:
+  pull_request:
+    branches: [master]
+  schedule:
+    # Daily on master, as for Tests.
+    - cron: "23 5 * * *"
+  # Allows a run by hand from the Actions tab.
+  workflow_dispatch:
+
+# The jobs only read the repository.
+permissions:
+  contents: read
+
+# A new commit on a pull request replaces the runs of the previous one, which
+# would otherwise wait for runners ahead of it. Runs on master are kept.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  run-tests:
+    name: Run tests on macos-latest with Python ${{ matrix.python-version }}
+
+    strategy:
+      matrix:
+        # The oldest and the newest version only, as the runners are scarce.
+        python-version: ["3.11", "3.14"]
+      fail-fast: false
+
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    env:
+      # Run in the environment which make install-test created, without
+      # adding the other development tools to it.
+      UV_NO_SYNC: "1"
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: make install-test
+
+      - name: Run the tests
+        run: make coverage

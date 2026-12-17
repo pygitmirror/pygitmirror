@@ -169,9 +169,13 @@ Continuous integration
    * - Workflow
      - What it does
    * - ``Tests``
-     - runs the tests on Linux, macOS and Windows with Python 3.11 to 3.14,
-       on every pull request and daily; the daily run also tests with the
+     - runs the tests on Linux and Windows with Python 3.11 to 3.14, on
+       every pull request and daily; the daily run also tests with the
        newest versions of the tools
+   * - ``Tests on macOS``
+     - runs the tests with Python 3.11 and 3.14, on every pull request and
+       daily; it is optional, since macOS runners are scarce, so look at its
+       result when a change may behave differently there
    * - ``Quality``
      - runs ``ruff`` and ``mypy`` and builds the documentation
    * - ``CodeQL``

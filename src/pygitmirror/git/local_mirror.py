@@ -8,6 +8,9 @@ from pygitmirror.git._remove import remove_tree
 from pygitmirror.git.git import Git
 
 _REFSPECS = tuple(f"{prefix}*:{prefix}*" for prefix in MIRRORED)
+# git tidies up a repository after a fetch, by default in the background. It
+# would still change files in the folder while the folder is being deleted.
+_WAIT_FOR_MAINTENANCE = {"gc.autoDetach": "false"}
 
 
 class LocalMirror:
@@ -66,7 +69,7 @@ class LocalMirror:
         refspecs = [f"+{refspec}" for refspec in _REFSPECS]
         self._git.run(
             "fetch", "--quiet", "--prune", "--no-tags", url, *refspecs,
-            cwd=self._path, config=config,
+            cwd=self._path, config={**_WAIT_FOR_MAINTENANCE, **(config or {})},
         )  # fmt: skip
 
     def refs(self) -> dict[str, str]:

@@ -49,6 +49,11 @@ git
   a read-only file. ``remove_tree`` makes such a file writable first.
   Deleting with errors ignored left the local mirrors in place on
   Windows, which only the Windows jobs of CI showed.
+* **A fetch starts maintenance in the background**, which still changes
+  files after the command has returned. Deleting the local mirror then
+  failed now and then, at a lock file which was already gone, and left the
+  mirror in place. ``LocalMirror.fetch`` sets ``gc.autoDetach=false``, so
+  that git finishes first.
 * **A bare repository lets its default branch be deleted** unless
   ``receive.denyDeleteCurrent`` is set. The hosts refuse, which the test of
   a renamed default branch imitates with that setting.
@@ -106,4 +111,7 @@ The workflows
 * The docs show "development version" unless they are built from a release
   tag, which needs the tags: the ``Quality`` workflow and Read the Docs
   fetch the full history.
+* **A job which gets no macOS runner fails** after 15 minutes, with "The job
+  was not acquired by Runner of type hosted", before any step has run. It
+  says nothing about the code; run it again.
 * On Windows the jobs run ``make`` in bash, which the runners have.
