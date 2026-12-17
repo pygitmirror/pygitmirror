@@ -17,6 +17,39 @@ _GIT = (
         "at the destination, then sync again; everything else was copied.",
     ),
     (
+        # Comes with a 403 on some servers.
+        ("is archived", "was archived"),
+        "The repository at {url} is archived, which makes it read-only. Unarchive it to "
+        "write to it.",
+    ),
+    (
+        ("without `workflow` scope", "without `workflows` permission"),
+        "The repository has GitHub Actions workflows, which the token may not write. Give "
+        'it the "workflow" scope, or for a fine-grained token the "Workflows" permission '
+        "with write access, then run it again.",
+    ),
+    (
+        ("saml sso",),
+        "The organization at {url} requires single sign-on. Authorize the token for it in "
+        "the token settings of your GitHub account, then run it again.",
+    ),
+    (
+        ("push cannot contain secrets", "github push protection"),
+        "GitHub found what looks like a secret in the history and refuses it. Its message "
+        "in the details names the place and how to allow it.",
+    ),
+    (
+        ("repository rule violations",),
+        "A rule of the repository or its organization at the destination refuses the push. "
+        "The details name the rule; change it, or allow your account to bypass it, then "
+        "run it again.",
+    ),
+    (
+        ("pack exceeds maximum allowed size",),
+        "The repository is larger than the destination takes in one push, which is 2 GB on "
+        "GitHub. It cannot be copied there as it is.",
+    ),
+    (
         ("protected branch",),
         "The server protects this branch against being overwritten. Allow forced pushes "
         "for it in the settings of the repository at the destination, then sync again. "
@@ -50,11 +83,6 @@ _GIT = (
         "to write the destination.",
     ),
     (
-        ("is archived", "archived"),
-        "The repository at {url} is archived, which makes it read-only. Unarchive it to "
-        "write to it.",
-    ),
-    (
         (
             "repository not found",
             "not found",
@@ -81,6 +109,11 @@ _GIT = (
         ("remote rejected", "pre-receive hook declined", "hook declined"),
         "The destination refused the push to {url}. Its message is in the details.",
     ),
+)
+
+_SSO = (
+    "The organization requires single sign-on. Authorize the token for it in the token "
+    "settings of your GitHub account, then run it again."
 )
 
 #: What an API answers, by HTTP status.
@@ -125,5 +158,10 @@ def advise(error: GitMirrorError) -> str | None:
     if isinstance(error, ApiError):
         if error.status >= 500:
             return "The server failed while answering. Try again later."
+        said = str(error).lower()
+        if error.status == 403 and "rate limit" in said:
+            return _API[429]
+        if error.status == 403 and "saml" in said:
+            return _SSO
         return _API.get(error.status)
     return None

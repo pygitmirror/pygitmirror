@@ -23,6 +23,11 @@ All hosts
 * A host refuses to delete its default branch, so a sync sets the new
   default before it deletes the old one. (reported)
 * A push to an archived repository is refused. (reported)
+* **A renamed repository answers under its old name**, for the API and for
+  git. The API gives the new name in its answer, so an operation refuses a
+  destination whose name differs from the one which was asked for. A plain
+  git server cannot be checked like this. (verified 2026-12-16 for reading
+  on github.com and gitlab.com)
 * ``git ls-remote --symref`` gives the default branch on every server,
   without the API. (verified 2026-11-25 on github.com, gitlab.com,
   gitea.com and bitbucket.org)
@@ -125,15 +130,23 @@ In the library and the command; not offered in the page yet.
 * Reading a repository, listing an organization and a user, and git over
   HTTPS work without a token. (verified 2026-11-25)
 * Without a token the API allows 60 requests an hour; with one, 5,000.
-  Creating many repositories quickly meets a second, undocumented limit.
-  (documented, and reported)
+  (documented)
 * A push with a file over 100 MB is refused, and a single push is limited
   in size; tools push large repositories in several parts. (documented,
   and reported)
 * A push which contains something that looks like a secret can be refused
   by push protection. (documented)
-* A renamed repository answers under its old name with a redirect.
+* A push over 2 GB is refused. (documented)
+* Writing files below ``.github/workflows`` needs the ``workflow`` scope, or
+  the "Workflows" permission of a fine-grained token. Creating, setting the
+  default branch and archiving need "Administration", pushing "Contents",
+  each with write access. (documented)
+* A fine-grained token has one owner: it cannot reach an organization and
+  the account at once, and an organization may have to approve it.
   (documented)
+* Creating is limited to about 80 requests a minute and 500 an hour. A
+  limit answers with 403 or 429. (documented)
+* An Enterprise Server has no limit on requests by default. (documented)
 * **Not verified:** anything with a token.
 
 GitLab
