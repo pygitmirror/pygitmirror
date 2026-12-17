@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/pygitmirror/pygitmirror/master/docs/_static/logo.svg" width="96" height="96" alt="The logo: an M made of a branch and its mirror image">
+
 # pygitmirror
 
 [![Tests](https://github.com/pygitmirror/pygitmirror/actions/workflows/tests.yml/badge.svg)](https://github.com/pygitmirror/pygitmirror/actions/workflows/tests.yml)

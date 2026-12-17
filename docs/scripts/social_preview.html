@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- The picture which GitHub shows when a link to the repository is shared.
+     Opened at 1280 by 640 and captured as docs/_static/social-preview.png;
+     docs/project/maintenance.rst says how. With "#avatar" it is the mark
+     alone, to be captured at 512 by 512 as docs/_static/logo-avatar.png. -->
+<html lang="en-US">
+  <meta charset="utf-8">
+  <title>pygitmirror</title>
+  <link rel="stylesheet" href="../../src/pygitmirror/web/static/tokens.css">
+  <style>
+    /* The style sheet names its fonts as the page serves them. */
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url(../../src/pygitmirror/web/static/ibm-plex-sans-latin-400-normal.woff2); }
+    @font-face { font-family: "IBM Plex Sans Condensed"; font-weight: 600; src: url(../../src/pygitmirror/web/static/ibm-plex-sans-condensed-latin-600-normal.woff2); }
+    @font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url(../../src/pygitmirror/web/static/ibm-plex-mono-latin-500-normal.woff2); }
+    body { margin: 0; background: var(--bg); color: var(--fg); overflow: hidden; }
+    main { box-sizing: border-box; width: 1280px; height: 640px; padding: 0 96px; display: flex; align-items: center; gap: 72px;
+      background: radial-gradient(760px 520px at 24% 50%, var(--glow), transparent 70%); }
+    img { width: 380px; height: 380px; flex: none; }
+    h1 { margin: 0 0 20px; font: 600 108px/1 var(--font-display); letter-spacing: -0.01em; }
+    p { margin: 0; font: 400 38px/1.4 var(--font-body); color: var(--muted); }
+    p.kinds { margin-top: 32px; font: 500 25px/1.4 var(--font-mono); color: var(--accent); }
+    .avatar { display: none; }
+    :root:has(#avatar:target) main { display: none; }
+    /* Without the round corners: GitHub cuts them itself. */
+    #avatar:target { display: block; width: 100vw; height: 100vh; background: #12111c; }
+  </style>
+  <main>
+    <img src="../_static/logo.svg" alt="">
+    <div>
+      <h1>pygitmirror</h1>
+      <p>Clone, sync and migrate repositories from any git server to any other.</p>
+      <p class="kinds">command · page · library</p>
+    </div>
+  </main>
+  <img class="avatar" id="avatar" src="../_static/logo.svg" alt="">
+</html>

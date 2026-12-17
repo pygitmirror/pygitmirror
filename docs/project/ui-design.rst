@@ -52,7 +52,7 @@ Color
    * - ``--accent``
      - ``#d81b5a``
      - ``#f33777``
-     - links, focus rings, the brand mark
+     - links, focus rings
    * - ``--accent-fill``
      - ``#d81b5a``
      - ``#d81b5a``
@@ -146,6 +146,21 @@ Sizes are in ``rem`` with ``1rem`` = 10px (``html`` is 62.5%).
      - mono 1.2rem, weight 500, capitals, tracking 0.08em, muted
    * - Head of a panel
      - mono 1.1rem, tabular figures
+
+The logo
+--------
+
+An M made of a branch and its mirror image: the original solid, in the
+magenta of the dark theme, the copy with an open end, and a gap where the
+mirror is. It stands on a dark tile and is the same in both themes.
+
+* ``docs/_static/logo.svg`` is the original; ``mark.svg`` of the page is a
+  copy of it, which a test checks. The page shows it in the header and as
+  its icon, the documentation in the sidebar and as its icon.
+* ``logo-avatar.png`` is the picture of the organization on GitHub, and
+  ``social-preview.png`` the one which links to the repository show. Both
+  are uploaded by hand in the settings there.
+* Do not recolor it, turn it or put it on another tile.
 
 Layout
 ------
