@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from typing import Any
 
-from pygitmirror.errors import GitMirrorError
+from pygitmirror.errors import GitMirrorError, StoppedError
 from pygitmirror.mirror._advice import advise
 from pygitmirror.mirror.mirror_plan import MirrorPlan
 from pygitmirror.mirror.operation import Operation
@@ -50,6 +50,11 @@ class MirrorResult:
         return self.error is None
 
     @property
+    def stopped(self) -> bool:
+        """Whether the operation was stopped on request, which is no failure."""
+        return isinstance(self.error, StoppedError)
+
+    @property
     def changed(self) -> bool:
         """Whether anything was changed at the destination or the source."""
         if self.dry_run or not self.ok:
@@ -83,6 +88,7 @@ class MirrorResult:
             "dry_run": self.dry_run,
             "default_branch_to_set": self.default_branch_to_set,
             "ok": self.ok,
+            "stopped": self.stopped,
             "changed": self.changed,
             "error": None if self.error is None else str(self.error),
             "advice": self.advice,
@@ -96,7 +102,7 @@ class MirrorResult:
         """
         title = f"{self.operation} {self.source} -> {self.destination}"
         if self.error is not None:
-            return f"{title}: failed: {self.error}"
+            return f"{title}: {self.error}" if self.stopped else f"{title}: failed: {self.error}"
         plan = self.plan
         parts = []
         if self.created:

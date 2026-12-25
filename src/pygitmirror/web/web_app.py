@@ -7,7 +7,7 @@ from typing import Any
 
 from pygitmirror import __version__
 from pygitmirror.errors import GitMirrorError
-from pygitmirror.git import Git
+from pygitmirror.git import Git, Watch
 from pygitmirror.hosts import PROVIDERS
 from pygitmirror.mirror import Mirror, MirrorResult, Operation
 from pygitmirror.mirror._advice import advise
@@ -73,6 +73,10 @@ class WebApp:
         except ValueError as error:
             response = Response.error(400, str(error))
         return _security.harden(response)
+
+    def close(self) -> None:
+        """Stop a running job, so that no git command outlives the application."""
+        self._jobs.close()
 
     def _route(self, request: Request) -> Response:
         """Check a request and pass it to its route."""
@@ -155,6 +159,12 @@ class WebApp:
             )
         if path == "/api/jobs":
             return self._start(data)
+        if path.startswith("/api/jobs/") and path.endswith("/stop"):
+            job = self._jobs.get(path.removeprefix("/api/jobs/").removesuffix("/stop"))
+            if job is None:
+                return Response.error(404, "not found")
+            job.stop()
+            return Response.json(job.to_dict(), 202)
         if path == "/api/storage/clear":
             if self._jobs.busy:
                 return Response.error(409, "a job is running; wait until it is finished")
@@ -167,12 +177,13 @@ class WebApp:
         repositories = _forms.repositories(data)
         owner = repositories[0].owner
         to = _forms.text(data, "destination_owner") or owner
+        watch = Watch()
         mirror = Mirror(
             _forms.host(data.get("source"), "source"),
             _forms.host(data.get("destination"), "destination"),
             workdir=self._workdir,
             owners={owner: to},
-            git=self._git,
+            git=self._git.watched(watch),
         )
         mirror.destination_of(repositories[0])  # checks the owner at the destination
         results = mirror.run(
@@ -184,7 +195,7 @@ class WebApp:
         )
         if not _forms.flag(data, "keep_copies"):
             results = _forgetting(mirror, results)
-        job = self._jobs.start(repositories, results)
+        job = self._jobs.start(repositories, results, watch)
         if job is None:
             return Response.error(409, "another job is still running")
         _logger.info("job %s: %s of %d repositories", job.identifier, operation, len(repositories))

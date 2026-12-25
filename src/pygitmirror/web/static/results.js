@@ -11,8 +11,11 @@ function figure(value, caption, mark) {
   );
 }
 
-function tone(result) {
-  if (!result) return ["wait", "waiting"];
+function tone(result, progress) {
+  if (!result) {
+    return ["wait", progress ? `${progress.phase.toLowerCase()} ${progress.percent}%` : "waiting"];
+  }
+  if (result.stopped) return ["off", "stopped"];
   if (!result.ok) return ["stop", "failed"];
   const plan = result.plan;
   const changes = plan.create.length + plan.update.length + (result.pruned ? plan.delete.length : 0);
@@ -21,15 +24,15 @@ function tone(result) {
   return any ? ["good", "done"] : ["good", "up to date"];
 }
 
-function row(name, result) {
-  const [kind, word] = tone(result);
+function row(name, result, progress) {
+  const [kind, word] = tone(result, progress);
   const title = el("span", { class: "row-name", text: name });
   if (result && result.destination !== result.source) {
     title.append(el("span", { class: "to", text: ` → ${result.destination}` }));
   }
   const item = el(
     "li",
-    { class: result && !result.ok ? "is-failed" : "" },
+    { class: result && !result.ok && !result.stopped ? "is-failed" : "" },
     title,
     el("span", { class: "pill", "data-tone": kind, text: word }),
   );
@@ -55,16 +58,21 @@ export function renderJob(job, dryRun) {
   const results = new Map(job.results.map((result) => [result.source, result]));
   const done = job.results;
   const sum = (pick) => done.reduce((total, result) => total + pick(result), 0);
-  const failed = done.filter((result) => !result.ok).length;
+  const failed = done.filter((result) => !result.ok && !result.stopped).length;
+  const stopped = done.filter((result) => result.stopped).length;
+  // Repositories are processed in order: the first without a result is in work.
+  const current = job.state === "running" ? job.repositories[done.length] : undefined;
 
   byId("results-title").textContent =
     job.state === "running"
-      ? `Working: ${done.length} of ${job.repositories.length}`
-      : `${dryRun ? "Preview" : "Finished"}: ${done.length - failed} of ${job.repositories.length} succeeded`;
+      ? `${job.stopping ? "Stopping" : "Working"}: ${done.length} of ${job.repositories.length}`
+      : `${stopped ? "Stopped" : dryRun ? "Preview" : "Finished"}: ${done.length - failed - stopped} of ${job.repositories.length} succeeded`;
   byId("results-note").textContent = job.error
     ? job.error
     : dryRun
       ? "This was a preview. Nothing was changed at either server."
+      : stopped
+        ? "What was copied stays. Run it again to complete the rest."
       : "Branches and tags, per repository.";
 
   byId("figures").replaceChildren(
@@ -74,5 +82,5 @@ export function renderJob(job, dryRun) {
     figure(sum((r) => (r.pruned ? r.plan.delete.length : 0)), dryRun ? "to delete" : "deleted", "c3"),
     figure(failed, "failed", "muted"),
   );
-  byId("rows").replaceChildren(...job.repositories.map((name) => row(name, results.get(name))));
+  byId("rows").replaceChildren(...job.repositories.map((name) => row(name, results.get(name), name === current ? job.progress : null)));
 }

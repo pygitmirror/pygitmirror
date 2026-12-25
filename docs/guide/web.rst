@@ -168,7 +168,15 @@ Using it
    and deleted, without changing anything. **Run** does it.
 
 Results appear per repository as they finish. A repository which fails does
-not stop the others. One job runs at a time.
+not stop the others. One job runs at a time. While a large repository is
+copied, its row shows what git is doing and how far it is, such as
+"receiving objects 45%" for the download and "writing objects 45%" for the
+upload.
+
+**Stop** ends a running job. The repository in work and those after it are
+shown as stopped, and what was copied before stays. A sync which is stopped
+may have written some branches of the repository in work already; run the
+job again to complete it. Interrupting the server stops its job as well.
 
 .. image:: /_static/page-results-light.png
    :class: only-light

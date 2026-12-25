@@ -11,6 +11,7 @@ const POLL = 700;
 let readSource = () => ({});
 let readDestination = () => ({});
 let flow = { setRunning() {} };
+let running = null;
 
 const operation = () => document.querySelector('input[name="operation"]:checked').value;
 const names = () =>
@@ -67,6 +68,24 @@ async function listRepositories() {
   }
 }
 
+async function stop() {
+  if (running === null) return;
+  byId("stop").disabled = true;
+  try {
+    await api.stop(running);
+  } catch (error) {
+    byId("stop").disabled = false;
+    say(byId("stop-status"), error.message, "error");
+  }
+}
+
+function showStop(id) {
+  running = id;
+  byId("stop-job").hidden = id === null;
+  byId("stop").disabled = false;
+  say(byId("stop-status"), "");
+}
+
 async function follow(id, dryRun) {
   for (;;) {
     const job = await api.job(id);
@@ -98,10 +117,12 @@ async function start(dryRun) {
       dry_run: dryRun,
     });
     byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
+    showStop(id);
     await follow(id, dryRun);
   } catch (error) {
     say(status, error.message, "error");
   } finally {
+    showStop(null);
     setBusy(false);
     showStorage();
   }
@@ -127,6 +148,7 @@ async function init() {
   byId("list").addEventListener("click", listRepositories);
   byId("preview").addEventListener("click", () => start(true));
   byId("run").addEventListener("click", () => start(false));
+  byId("stop").addEventListener("click", stop);
   byId("clear-copies").addEventListener("click", clearCopies);
   try {
     const session = await api.session();

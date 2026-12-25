@@ -66,9 +66,10 @@ def test_further_host_names_can_be_allowed(workdir: object) -> None:
     ],
 )
 def test_requests_of_other_sites_are_refused(client: Client, changes: dict[str, str]) -> None:
-    response = client.post("/api/storage/clear", {}, **changes)
-    assert response.status == 403
-    assert "did not come from the page" in body(response)["error"]
+    for path in ("/api/storage/clear", "/api/jobs/any/stop"):
+        response = client.post(path, {}, **changes)
+        assert response.status == 403
+        assert "did not come from the page" in body(response)["error"]
 
 
 def test_the_page_itself_may_post(client: Client) -> None:

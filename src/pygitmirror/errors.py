@@ -67,6 +67,13 @@ class DivergedError(GitMirrorError):
         )
 
 
+class StoppedError(GitMirrorError):
+    """The operation was stopped on request before it was finished."""
+
+    def __init__(self) -> None:
+        super().__init__("stopped before it was finished; run it again to complete it")
+
+
 class EmptySourceError(GitMirrorError):
     """The source has no branches or tags, and a sync would empty the destination."""
 

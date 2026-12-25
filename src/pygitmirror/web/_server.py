@@ -87,3 +87,4 @@ def serve(app: WebApp, host: str = "127.0.0.1", port: int = DEFAULT_PORT) -> Non
         pass
     finally:
         server.server_close()
+        app.close()
