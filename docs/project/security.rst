@@ -107,7 +107,8 @@ repositories, so reaching it is what is protected.
    * - Another user or program on the machine
      - every request to the API needs the access key: 32 random bytes, new
        at each start, compared in constant time, kept in a cookie which
-       scripts cannot read
+       scripts cannot read. A browser sends it to every server on the same
+       address, whatever the port, so do not open one you do not trust there
    * - A website open in the same browser sending requests (CSRF)
      - the cookie is ``SameSite=Strict``; a request which changes
        something must be JSON, carry a header which a page of another site

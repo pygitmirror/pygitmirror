@@ -26,6 +26,17 @@ GitHub registry. What is still missing from it:
 Next: the page, a little further
 --------------------------------
 
+* **Lists behind a proxy.** A server which names itself by another address
+  than the one the user gave links to its next page there, and the list of
+  an owner with more than one page is refused. The path could be asked at
+  the given address instead.
+* **Private repositories of a Gogs organization**: find out whether the list
+  leaves them out, and ask for the organization if it does.
+* **The user name for git on Bitbucket.** An API token may need another one
+  for git than for the API; one setting serves both.
+* **Answers which are not JSON**, such as the login page of a proxy, end in a
+  traceback of the command instead of advice.
+* **Stop on Windows** ends git only, not the programs it started.
 * **Show a wait for a limit in the page.** The wait of up to five minutes
   is in the log only; the page shows the job as running.
 * **Progress in the command**, as the page has it.

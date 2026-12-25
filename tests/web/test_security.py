@@ -17,7 +17,7 @@ def test_the_key_is_exchanged_for_a_cookie(client: Client) -> None:
     response = client.get(f"/?key={KEY}", key=False)
     assert response.status == 303 and response.headers["Location"] == "/"
     cookie = response.headers["Set-Cookie"]
-    assert cookie.startswith(f"git_mirror_key={KEY};")
+    assert cookie.startswith(f"git_mirror_key_47417={KEY};")
     assert "HttpOnly" in cookie and "SameSite=Strict" in cookie
     assert client.get("/").status == 200
     assert b"<title>git-mirror</title>" in client.get("/").body
@@ -32,7 +32,7 @@ def test_the_page_is_locked_without_the_key(client: Client, target: str) -> None
 
 def test_the_api_needs_the_key(client: Client) -> None:
     assert client.get("/api/session", key=False).status == 401
-    assert client.post("/api/jobs", {}, cookie="git_mirror_key=wrong").status == 401
+    assert client.post("/api/jobs", {}, cookie="git_mirror_key_47417=wrong").status == 401
     assert client.post("/api/jobs", {}, cookie="not a cookie;;=").status == 401
     assert client.get("/api/session").status == 200
 
@@ -99,3 +99,25 @@ def test_the_session_names_what_the_page_offers(client: Client) -> None:
 def test_keys_are_long_and_random() -> None:
     assert len(new_key()) >= 40 and new_key() != new_key()
     assert WebApp("x").key != WebApp("x").key
+
+
+def test_two_pages_on_one_machine_have_their_own_cookies(client: Client) -> None:
+    for host in ("localhost:47417", "127.0.0.1:47427"):
+        answer = client.app.handle(Request("GET", f"/?key={KEY}", {"host": host}))
+        name = f"git_mirror_key_{host[-5:]}"
+        assert answer.headers["Set-Cookie"].startswith(f"{name}={KEY};")
+        seen = {"host": host, "cookie": f"{name}={KEY}"}
+        assert client.app.handle(Request("GET", "/api/session", seen)).status == 200
+
+
+def test_a_deeply_nested_body_and_a_path_as_owner_are_refused(client: Client) -> None:
+    headers = {
+        "host": "localhost", "cookie": f"git_mirror_key={KEY}",
+        "x-git-mirror": "1", "content-type": "application/json",
+    }  # fmt: skip
+    nested = Request("POST", "/api/jobs", headers, b"[" * 60_000)
+    assert client.app.handle(nested).status == 400
+    host = {"provider": "gitea", "url": "http://git.example.com"}
+    for owner in ("a/../../user", "a?b"):
+        answer = client.post("/api/repositories", {"host": host, "owner": owner})
+        assert answer.status == 400 and b"invalid owner" in answer.body

@@ -75,9 +75,11 @@ class Mirror:
 
         :param owner: the user, organization, workspace or group
         :returns: its repositories, sorted by name
+        :raises ConfigError: if the owner is not a valid name
         :raises UnsupportedError: if the source has no API
         :raises ApiError: if the request fails
         """
+        RepositoryRef.check_owner(owner)
         return sorted(
             (info.ref for info in self._source.list_repositories(owner)), key=lambda ref: ref.path
         )

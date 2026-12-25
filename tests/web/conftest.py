@@ -20,13 +20,15 @@ class Client:
     def get(self, target: str, *, key: bool = True, host: str = HOST) -> Response:
         headers = {"host": host}
         if key:
-            headers["cookie"] = f"git_mirror_key={KEY}"
+            # A browser keeps the cookie under the name for the port.
+            port = f"_{host.rsplit(':', 1)[1]}" if host[-1:].isdigit() and ":" in host else ""
+            headers["cookie"] = f"git_mirror_key{port}={KEY}"
         return self.app.handle(Request("GET", target, headers))
 
     def post(self, target: str, data: Any, **changes: str | None) -> Response:
         headers: dict[str, str | None] = {
             "host": HOST,
-            "cookie": f"git_mirror_key={KEY}",
+            "cookie": f"git_mirror_key_47417={KEY}",
             "content-type": "application/json",
             "x-git-mirror": "1",
             **changes,

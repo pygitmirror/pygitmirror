@@ -16,6 +16,8 @@ _logger = logging.getLogger(__name__)
 #: The port of the page. An unusual one, so that it does not take a port
 #: which a development server on the same machine expects to be free.
 DEFAULT_PORT = 47417
+#: The seconds which a client has to send a request.
+TIMEOUT = 30.0
 
 
 def _handler(app: WebApp) -> type[BaseHTTPRequestHandler]:
@@ -25,8 +27,14 @@ def _handler(app: WebApp) -> type[BaseHTTPRequestHandler]:
         server_version = "git-mirror"
         sys_version = ""
         protocol_version = "HTTP/1.1"
+        # The seconds to wait for a client, which would hold a thread forever.
+        timeout = TIMEOUT
 
         def _answer(self) -> None:
+            if "Transfer-Encoding" in self.headers:
+                # Its body would be read as the next request.
+                self.send_error(411)
+                return
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:

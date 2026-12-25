@@ -11,6 +11,7 @@ from pygitmirror.git import Git, Watch
 from pygitmirror.hosts import PROVIDERS, RateLimitPolicy
 from pygitmirror.mirror import Mirror, MirrorResult, Operation
 from pygitmirror.mirror._advice import advise
+from pygitmirror.repository_ref import RepositoryRef
 from pygitmirror.web import _forms, _security, _storage
 from pygitmirror.web._static import static
 from pygitmirror.web.job_registry import JobRegistry
@@ -77,6 +78,8 @@ class WebApp:
             response = Response.json({"error": advice or str(error), "details": str(error)}, 400)
         except ValueError as error:
             response = Response.error(400, str(error))
+        except RecursionError:
+            response = Response.error(400, "the body is nested too deeply")
         return _security.harden(response)
 
     def close(self) -> None:
@@ -98,7 +101,7 @@ class WebApp:
             return self._page(request)
         if not path.startswith("/api/"):
             return Response.error(404, "not found")
-        if not _security.same_key(request.cookie(_security.COOKIE), self.key):
+        if not _security.same_key(request.cookie(_security.cookie_name(request)), self.key):
             return Response.error(401, "open the link which the server printed when it started")
         if request.method == "GET":
             return self._get(path)
@@ -112,9 +115,9 @@ class WebApp:
         """Serve the page, or exchange the access key for a cookie."""
         if _security.same_key(request.query("key"), self.key):
             # Redirect, so that the key does not stay in the address bar.
-            headers = {"Location": "/", "Set-Cookie": _security.key_cookie(self.key)}
+            headers = {"Location": "/", "Set-Cookie": _security.key_cookie(request, self.key)}
             return Response(303, headers={**headers, "Cache-Control": "no-store"})
-        if not _security.same_key(request.cookie(_security.COOKIE), self.key):
+        if not _security.same_key(request.cookie(_security.cookie_name(request)), self.key):
             locked = static("locked.html")
             if locked is None:
                 return Response.error(401, "locked")
@@ -148,6 +151,7 @@ class WebApp:
         if path == "/api/repositories":
             host = _forms.host(data.get("host"), "source")
             owner = _forms.text(data, "owner", required=True) or ""
+            RepositoryRef.check_owner(owner)
             listed = sorted(host.list_repositories(owner), key=lambda info: info.ref.path)
             return Response.json(
                 {

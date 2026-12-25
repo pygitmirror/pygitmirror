@@ -63,6 +63,16 @@ Fixed
 * **A token could reach the log.** Forgejo repeats a token which it refuses,
   and the error message passed that on. It is now hidden in what a server
   or git says.
+* **A sync could delete too much.** When the source lost branches or tags
+  between its listing and the download, they were deleted at the destination
+  as well, although the source still had them when it was listed. The sync
+  now fails and changes nothing.
+* Two pages on one machine no longer lock each other out: the cookie of the
+  access key has the port in its name. Open the link of the server again.
+* The page drops a client which does not finish its request, and refuses a
+  body in chunks.
+* A token which stands in a URL in place of a user name is hidden as well.
+* The name of an owner is checked before it becomes part of a URL.
 * A token with a line end, as from a file, works; it was refused with an
   error which showed it.
 * The error of a git command which took too long no longer carries the

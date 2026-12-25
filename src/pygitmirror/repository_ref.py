@@ -49,6 +49,17 @@ class RepositoryRef:
             raise ConfigError(f"expected owner/name, not {path!r}")
         return cls(owner, name)
 
+    @staticmethod
+    def check_owner(owner: str) -> None:
+        """Refuse an owner which is no name, before it becomes part of a URL.
+
+        :param owner: the user, organization, workspace or group
+        :raises ConfigError: if a segment of it is invalid
+        """
+        for segment in owner.split("/"):
+            if not _SEGMENT.fullmatch(segment) or segment in (".", ".."):
+                raise ConfigError(f"invalid owner {owner!r}")
+
     @property
     def path(self) -> str:
         """The owner and the name separated by a slash."""

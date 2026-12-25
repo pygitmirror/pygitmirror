@@ -1,6 +1,7 @@
 import json
 import os
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -14,7 +15,7 @@ import pytest
 
 from pygitmirror.cli._main import cache_folder
 from pygitmirror.cli._parser import build_parser
-from pygitmirror.web import DEFAULT_PORT, WebApp, make_server
+from pygitmirror.web import DEFAULT_PORT, WebApp, _server, make_server
 
 
 @pytest.fixture
@@ -32,7 +33,8 @@ def test_the_server_answers(address: str) -> None:
         assert response.headers["X-Frame-Options"] == "DENY"
         assert response.headers["Server"].strip() == "git-mirror"
     request = urllib.request.Request(
-        f"{address}/api/session", headers={"Cookie": "git_mirror_key=k"}
+        f"{address}/api/session",
+        headers={"Cookie": f"git_mirror_key_{address.rsplit(':', 1)[1]}=k"},
     )
     with urllib.request.urlopen(request, timeout=5) as response:
         assert json.load(response)["providers"][0]["name"] == "gitea"
@@ -89,3 +91,32 @@ def test_a_signal_closes_the_application(tmp_path: Path, name: str) -> None:
         process.send_signal(getattr(signal, name))
         output, _ = process.communicate(timeout=20)
     assert output == "closed\n" and process.returncode == 0
+
+
+def _exchange(address: str, sent: bytes) -> bytes:
+    """Send bytes to the server and return all it says until it hangs up."""
+    host, port = address.removeprefix("http://").split(":")
+    with socket.create_connection((host, int(port)), timeout=10) as connection:
+        connection.sendall(sent)
+        return b"".join(iter(lambda: connection.recv(4096), b""))
+
+
+def test_a_client_which_sends_no_body_is_dropped(
+    address: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_server, "TIMEOUT", 0.3)
+    server = make_server(WebApp(Path("unused"), key="k"), port=0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    slow = b"POST /api/jobs HTTP/1.1\r\nHost: localhost\r\nContent-Length: 10\r\n\r\n"
+    try:
+        assert _exchange(f"http://127.0.0.1:{server.server_port}", slow) == b""
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_a_body_in_chunks_is_refused_and_not_read_as_a_request(address: str) -> None:
+    hidden = b"GET /healthz HTTP/1.1\r\nHost: localhost\r\n\r\n"
+    head = b"GET /healthz HTTP/1.1\r\nHost: localhost\r\nTransfer-Encoding: chunked\r\n\r\n"
+    answer = _exchange(address, head + hidden)
+    assert answer.startswith(b"HTTP/1.1 411") and answer.count(b"HTTP/1.1") == 1
