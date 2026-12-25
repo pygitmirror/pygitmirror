@@ -41,6 +41,8 @@ Added
 * In the library: ``Watch`` with ``Git.watched()``, ``StoppedError``,
   ``MirrorResult.stopped``, ``MirrorInUseError``, ``RateLimitPolicy``,
   ``RepositoryInfo.size`` and ``ArchiveError``.
+* ``make check-gitlab`` copies between the groups of a real GitLab server, and
+  to Gitea and back. A workflow runs it every week.
 * A daily run of a workflow which fails opens an issue, and a later one which
   passes closes it.
 

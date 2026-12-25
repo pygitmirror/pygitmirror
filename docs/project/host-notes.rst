@@ -217,8 +217,10 @@ Offered in the page.
   forced pushes for the branch in the settings of the project.
 * A group which does not exist is not created. (verified 2026-11-25)
 * **Not verified:** gitlab.com itself with a token, group and project
-  access tokens, and git over SSH. The check is not repeated in CI: the
-  server takes minutes to start.
+  access tokens, the token of a user who is not an administrator, and git
+  over SSH.
+* ``make check-gitlab`` repeats the check in a container, and a workflow runs
+  it every week. (verified 2026-12-25 with version 19.7.0)
 
 Bitbucket Cloud
 ---------------

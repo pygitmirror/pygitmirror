@@ -14,7 +14,7 @@ Now: the first version
 The first version copies between plain git servers, Gitea or Forgejo, Gogs,
 and GitLab, in any combination. Each was run against a real server with
 tokens; the copies between Gitea, Forgejo and Gogs servers are repeated on
-every pull request. It is released, with the image in the
+every pull request, and those with GitLab every week. It is released, with the image in the
 GitHub registry. What is still missing from it:
 
 * **Syncs to GitLab.** GitLab protects the default branch of a new
@@ -22,9 +22,6 @@ GitHub registry. What is still missing from it:
   which setting to change; decide whether a sync may change it itself.
 * **The image on Docker Hub**, where people look for images and where
   pulls are counted. It needs an account and a token of the maintainer.
-* **A repeatable check for GitLab**, as ``make check-gitea`` is for Gitea.
-  It was run by hand; the server takes minutes to start, so it may run on
-  a schedule instead of on every pull request.
 
 Next: the page, a little further
 --------------------------------

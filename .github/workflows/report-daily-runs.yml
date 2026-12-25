@@ -6,7 +6,7 @@ name: Report daily runs
 on:
   workflow_run:
     # Every workflow which has a schedule; a test compares the two.
-    workflows: [CodeQL, Tests, Tests on macOS]
+    workflows: [CodeQL, GitLab, Tests, Tests on macOS]
     types: [completed]
     branches: [master]
 

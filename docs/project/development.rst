@@ -78,6 +78,9 @@ Run ``make`` without arguments to list the targets.
      - from a Gitea to a Forgejo server, and back
    * - ``make check-gogs``
      - from a Gogs to a Gitea server, and back
+   * - ``make check-gitlab``
+     - between the groups of a real GitLab server, and to Gitea and back;
+       takes some minutes and 4 GB of memory
    * - ``make docker-build``
      - build the image of the page for this machine
    * - ``make docker-check``
@@ -147,7 +150,8 @@ The tests need no network and no account.
   next to it start two servers in containers and run clone, sync and
   migrate between them with tokens. ``.github/scripts/check_gitea.py``
   takes any pair of ``gitea``, ``forgejo`` and ``gogs``. It needs Docker
-  and is not part of ``make check``.
+  and is not part of ``make check``. ``make check-gitlab`` does the same
+  with GitLab, in ``.github/scripts/check_gitlab.py``.
 
 A change to a host should be tried against the real service as well; say
 in the pull request what was tried, and record it in :doc:`host-notes`.
@@ -195,6 +199,9 @@ Continuous integration
    * - ``Docker``
      - builds the image and checks that it runs, copies between real
        Gitea, Forgejo and Gogs servers, and pushes the image at a release
+   * - ``GitLab``
+     - copies between the groups of a real GitLab server, and to Gitea and
+       back, every week and when started by hand
    * - ``Publish``
      - uploads a release to PyPI
    * - ``Report daily runs``
