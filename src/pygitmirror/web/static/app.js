@@ -6,6 +6,7 @@ import { byId, bytes, say } from "./dom.js";
 import { buildHost } from "./hosts.js";
 import { renderJob } from "./results.js";
 import { rememberServers } from "./servers.js";
+import { initSpace, setSizes, setStorage } from "./space.js";
 import { initTheme } from "./theme.js";
 
 const POLL = 700;
@@ -36,6 +37,7 @@ function setBusy(busy, name = "idle") {
 async function showStorage() {
   try {
     const storage = await api.storage();
+    setStorage(storage);
     const total = Math.max(1, storage.total);
     byId("storage-path").textContent = storage.path;
     byId("storage-used").style.width = `${Math.min(100, (100 * (total - storage.free)) / total)}%`;
@@ -55,8 +57,10 @@ async function listRepositories() {
   const status = byId("list-status");
   say(status, "Listing…");
   try {
-    const answer = await api.repositories(readSource(), byId("owner").value.trim());
+    const owner = byId("owner").value.trim();
+    const answer = await api.repositories(readSource(), owner);
     byId("names").value = answer.repositories.map((item) => item.name).join("\n");
+    setSizes(owner, answer.repositories);
     const archived = answer.repositories.filter((item) => item.archived).length;
     say(
       status,
@@ -122,6 +126,7 @@ async function clearCopies() {
 async function init() {
   initTheme();
   flow = createFlow(byId("flow"));
+  initSpace(() => names().map((name) => `${byId("owner").value.trim()}/${name}`));
   showOptions();
   for (const input of document.querySelectorAll('input[name="operation"]')) {
     input.addEventListener("change", showOptions);

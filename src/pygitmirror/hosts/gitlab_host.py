@@ -41,6 +41,8 @@ class GitLabHost(Host):
             private=data.get("visibility", "private") != "public",
             default_branch=data.get("default_branch") or None,
             archived=bool(data.get("archived", False)),
+            # Only in the list of a user, and only for a token which may see it.
+            size=(data.get("statistics") or {}).get("repository_size"),
         )
 
     @override
@@ -83,7 +85,10 @@ class GitLabHost(Host):
             if error.status != 404:
                 raise
             items = list(
-                self._api.paginate(f"/users/{_id(owner)}/projects", query={"per_page": 100})
+                self._api.paginate(
+                    f"/users/{_id(owner)}/projects",
+                    query={"per_page": 100, "statistics": "true"},
+                )
             )
         return [self._info(item) for item in items]
 

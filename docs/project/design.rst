@@ -246,7 +246,9 @@ has no dependencies and the image stays small.
      - A job runs ``Mirror.run`` in a thread and collects each result as
        it arrives; the registry starts one job at a time.
    * - ``_storage.py``
-     - Measures the local mirrors, and deletes those not in use.
+     - Measures the local mirrors, and deletes those not in use. The page
+       compares what they hold and what is free with the sizes in the list
+       of the source.
    * - ``_static.py``
      - Reads the files of the page once and serves them by name.
    * - ``_server.py``

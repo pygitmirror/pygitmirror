@@ -14,8 +14,9 @@ DATA = {
     "default_branch": "main",
     "archived": True,
     "owner": {"login": "owner"},
+    "size": 3,
 }
-INFO = RepositoryInfo(REPO, "", False, "main", True)
+INFO = RepositoryInfo(REPO, "", False, "main", True, 3 * 1024)
 
 #: The provider, the base URL of its API and the parameter of its page size.
 CASES = [

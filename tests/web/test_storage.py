@@ -22,6 +22,8 @@ def test_only_local_mirrors_are_counted_and_deleted(tmp_path: Path) -> None:
 
     usage = _storage.usage(tmp_path)
     assert usage["mirrors"] == 2 and usage["used"] > 0
+    assert set(usage["copies"]) == {"org/one", "group/sub/two"}
+    assert sum(usage["copies"].values()) == usage["used"]
     assert usage["total"] >= usage["free"] > 0 and usage["path"] == str(tmp_path)
 
     assert _storage.clear(tmp_path) == {"deleted": 2, "in_use": 0}
