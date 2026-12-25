@@ -51,6 +51,10 @@ class ApiError(GitMirrorError):
         super().__init__(message)
 
 
+class MirrorInUseError(GitMirrorError):
+    """Another operation is using the local mirror of the repository."""
+
+
 class DivergedError(GitMirrorError):
     """The destination has commits or tags which the source does not have.
 

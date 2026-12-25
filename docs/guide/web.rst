@@ -127,6 +127,11 @@ history, compressed, without checked-out files. The page shows how much the
 copies use and how much is free, and warns when less than 1 GB is free.
 "Delete the local copies" frees the space; nothing but speed is lost.
 
+The command and several pages can share the folder. A copy which one of
+them is using is locked: the others report the repository as in use, and
+"Delete the local copies" keeps it. The locks are empty files in the folder
+``.locks``.
+
 A copy which ran out of space fails with the message of git, and leaves
 both servers as they were. Free some space and run it again.
 
@@ -215,6 +220,9 @@ git or the server said behind "What the server said".
        overwrite them, or keep them and do not copy this repository
    * - The disk of the local copies is full
      - delete the local copies or free some space; see `Disk space`_
+   * - Another git-mirror is copying this repository
+     - it uses the same folder of local copies; wait until it is
+       finished, then run it again
    * - The server cannot be reached
      - check the address; inside a container a server on your machine is
        ``host.docker.internal``

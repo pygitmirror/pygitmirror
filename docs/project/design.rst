@@ -143,6 +143,16 @@ passes through a bare repository on the machine which runs the operation.
   stores no address and no credential, and can be deleted or moved at any
   time. It is a cache: losing it costs one full download.
 * It is at ``<workdir>/<owner>/<name>.git``, named after the source.
+* **One operation at a time uses it.** ``MirrorLock`` is held from the
+  fetch in step 5 to the last push in step 9, in a dry run too, and while
+  the mirror is deleted. Two servers can have a repository of the same
+  name: without the lock, one operation could push what another fetched.
+  The steps before and after do not touch the mirror, so an operation
+  with nothing to change needs no lock. Who finds the mirror locked fails
+  with ``MirrorInUseError`` and does not wait.
+* The lock is one of the operating system (``flock``, or ``msvcrt.locking``
+  on Windows) on ``<workdir>/.locks/<owner>/<name>.git.lock``. It ends
+  with the process; the empty file stays.
 
 Credentials
 -----------
@@ -236,7 +246,7 @@ has no dependencies and the image stays small.
      - A job runs ``Mirror.run`` in a thread and collects each result as
        it arrives; the registry starts one job at a time.
    * - ``_storage.py``
-     - Measures and deletes the local mirrors.
+     - Measures the local mirrors, and deletes those not in use.
    * - ``_static.py``
      - Reads the files of the page once and serves them by name.
    * - ``_server.py``

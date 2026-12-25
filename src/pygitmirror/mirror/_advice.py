@@ -2,7 +2,7 @@
 
 import re
 
-from pygitmirror.errors import ApiError, GitError, GitMirrorError
+from pygitmirror.errors import ApiError, GitError, GitMirrorError, MirrorInUseError
 
 _URL = re.compile(r"(?:https?|ssh)://[^\s'\"]+")
 
@@ -116,6 +116,11 @@ _SSO = (
     "settings of your GitHub account, then run it again."
 )
 
+_IN_USE = (
+    "Another git-mirror, or another page, is copying this repository with the same folder "
+    "of local copies. Wait until it is finished, then run it again; nothing was copied."
+)
+
 #: What an API answers, by HTTP status.
 _API = {
     0: "The server cannot be reached. Check the address. Inside a container, a server on "
@@ -154,6 +159,8 @@ def advise(error: GitMirrorError) -> str | None:
     :returns: a sentence or two for the person who ran the operation, or
         ``None`` when the message of the error is the best there is
     """
+    if isinstance(error, MirrorInUseError):
+        return _IN_USE
     if isinstance(error, GitError):
         return _of_git(error)
     if isinstance(error, ApiError):

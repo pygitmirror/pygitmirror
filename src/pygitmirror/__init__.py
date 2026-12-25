@@ -22,6 +22,7 @@ from pygitmirror.errors import (
     EmptySourceError,
     GitError,
     GitMirrorError,
+    MirrorInUseError,
     UnsupportedError,
     VerificationError,
 )
@@ -63,6 +64,7 @@ __all__ = [
     "Host",
     "LocalMirror",
     "Mirror",
+    "MirrorInUseError",
     "MirrorPlan",
     "MirrorResult",
     "Operation",
