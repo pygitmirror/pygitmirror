@@ -58,7 +58,8 @@ both servers, and the two owners.
   refuses it, as a user name alone can be a token; with ``ssh`` a user name
   is allowed and a password is not. A query or a fragment refuses it too.
 * An owner is stored only when it consists of the characters of a name. A
-  token typed into the field of an owner cannot be told from a name.
+  token typed into the field of an owner, or into the path of an address,
+  cannot be told from a name.
 * What is read back passes the same checks, so storage which was damaged
   or changed cannot put anything else into the form.
 * "Forget the servers" deletes the entry and empties both forms, the

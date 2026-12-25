@@ -34,8 +34,6 @@ Next: the page, a little further
 * **Progress in the command**, as the page has it.
 * **Sizes of a GitLab group.** The list of a group's projects has no sizes,
   so the page says they are unknown; asking for each project gives them.
-* **New pictures of the page** for the documentation, which do not show the
-  sizes and "Forget the servers" yet.
 
 Then: the hosts, one by one
 ---------------------------
