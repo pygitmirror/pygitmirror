@@ -79,7 +79,9 @@ It is used for the API and for git over HTTPS.
        ``read_repository``.
    * - ``gitea``
      - The ``repository`` scope with write access, and ``organization`` and
-       ``user`` with read access.
+       ``user`` with read access. To create repositories, write access to
+       ``organization``, and for those of your own account to ``user`` as
+       well. A source which is only read needs read access to the three.
    * - ``gogs``
      - Its tokens have no scopes: one may do what its user may do. Reading a
        public repository needs no token, listing repositories always does.

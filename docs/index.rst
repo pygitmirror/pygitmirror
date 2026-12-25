@@ -112,6 +112,12 @@ environment and are never written to a file, a URL or a command line.
 
 .. toctree::
    :maxdepth: 2
+   :caption: How-to guides
+
+   how-to/index
+
+.. toctree::
+   :maxdepth: 2
    :caption: Reference
 
    reference/index
