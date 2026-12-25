@@ -211,8 +211,9 @@ def main() -> int:
     """Start the servers, run the checks, remove the servers."""
     try:
         with tempfile.TemporaryDirectory() as folder:
-            gitlab = start_gitlab()
+            # First the one which is quick, while the machine is not busy yet.
             gitea = start("gitea", GITEA, GITEA_PORT, Path(folder))
+            gitlab = start_gitlab()
             work = Path(folder) / "work"
             work.mkdir()
             checks(gitlab, gitea, work)
