@@ -1,8 +1,11 @@
+import threading
+import time
 from pathlib import Path
 
 import pytest
 
-from pygitmirror import Git, Mirror, RepositoryInfo, RepositoryRef, StoppedError, Watch
+from pygitmirror import Git, Mirror, RepositoryInfo, RepositoryRef, StoppedError, Watch, make_host
+from pygitmirror.hosts import ApiResponse, RateLimitPolicy
 from tests.helpers import FolderHost, Workshop, refs
 
 REPO = RepositoryRef("org", "repo")
@@ -41,3 +44,20 @@ def test_nothing_is_archived_after_stop(tmp_path: Path) -> None:
     with pytest.raises(StoppedError):
         mirror.migrate(REPO, archive_source=True)
     assert not source.archived
+
+
+def test_stop_ends_the_wait_for_a_rate_limit() -> None:
+    sent: list[str] = []
+
+    def limited(method: str, *_: object) -> ApiResponse:
+        sent.append(method)
+        return ApiResponse(429, {"retry-after": "60"}, None)
+
+    watch = Watch()
+    host = make_host("gitea", url="https://git.example.com", token="t", transport=limited)
+    host.limit_waits(RateLimitPolicy(sleep=watch.sleep))
+    threading.Timer(0.3, watch.stop).start()
+    begin = time.monotonic()
+    with pytest.raises(StoppedError):
+        host.archive_repository(REPO)
+    assert time.monotonic() - begin < 20 and len(sent) == 1

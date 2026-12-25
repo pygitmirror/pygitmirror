@@ -7,6 +7,7 @@ from typing import ClassVar
 from pygitmirror.errors import ConfigError
 from pygitmirror.hosts._transport import Transport
 from pygitmirror.hosts.api_client import ApiClient
+from pygitmirror.hosts.rate_limit_policy import RateLimitPolicy
 from pygitmirror.hosts.repository_info import RepositoryInfo
 from pygitmirror.repository_ref import RepositoryRef
 
@@ -78,6 +79,7 @@ class Host(ABC):
         self._username = username
         self._timeout = timeout
         self._transport = transport
+        self._rate_limits: RateLimitPolicy | None = None
         self._client: ApiClient | None = None
 
     def __repr__(self) -> str:
@@ -88,6 +90,14 @@ class Host(ABC):
     def url(self) -> str:
         """The address of the server, without a trailing slash."""
         return self._url
+
+    def limit_waits(self, policy: RateLimitPolicy) -> None:
+        """Choose how the host waits when its API limits requests.
+
+        :param policy: replaces the default one for the requests from now on
+        """
+        self._rate_limits = policy
+        self._client = None
 
     def repository_url(self, repository: RepositoryRef) -> str:
         """Return the URL which git reads and writes a repository at.
@@ -122,6 +132,7 @@ class Host(ABC):
                 self._api_headers(),
                 timeout=self._timeout,
                 transport=self._transport,
+                rate_limits=self._rate_limits,
             )
         return self._client
 

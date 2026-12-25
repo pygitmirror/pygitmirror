@@ -3,6 +3,8 @@
 import threading
 from collections.abc import Callable
 
+from pygitmirror.errors import StoppedError
+
 
 class Watch:
     """Stops the git commands of an operation, and is told how far they are.
@@ -27,6 +29,18 @@ class Watch:
     def stopped(self) -> bool:
         """Whether :meth:`stop` was called."""
         return self._stop.is_set()
+
+    def sleep(self, seconds: float) -> None:
+        """Wait, but no longer than until :meth:`stop` is called.
+
+        It is for a :class:`~pygitmirror.hosts.RateLimitPolicy`, so that
+        stopping ends its waits too.
+
+        :param seconds: how long to wait
+        :raises StoppedError: if the watch was stopped
+        """
+        if self._stop.wait(seconds):
+            raise StoppedError
 
     def report(self, phase: str, percent: int) -> None:
         """Pass progress on to the callback, if there is one.

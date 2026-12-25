@@ -26,9 +26,8 @@ GitHub registry. What is still missing from it:
 Next: the page, a little further
 --------------------------------
 
-* **Show a wait for a limit in the page**, and let Stop end it. The wait of
-  up to five minutes is in the log only, and a job stops after it, once the request which
-  waited was made.
+* **Show a wait for a limit in the page.** The wait of up to five minutes
+  is in the log only; the page shows the job as running.
 * **Progress in the command**, as the page has it.
 * **Sizes of a GitLab group.** The list of a group's projects has no sizes,
   so the page says they are unknown; asking for each project gives them.

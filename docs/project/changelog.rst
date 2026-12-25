@@ -32,7 +32,8 @@ Added
 * **Git over SSH in the image**: mount a folder with a key and the known
   hosts at ``/ssh``. A server which is not in the known hosts is refused.
 * A request which a host refuses because of a limit is sent again after the
-  time the host asks for, up to three times and within five minutes.
+  time the host asks for, up to three times and within five minutes. Stopping
+  a job ends the wait, and the request is not sent.
 * A failed SSH connection says what to do.
 * **The command warns about a missing token**, once for each host with an
   API: it reads anonymously and sees public repositories only.
@@ -49,6 +50,9 @@ Added
 Changed
 ~~~~~~~
 
+* The tools which build the documentation need Python 3.13 or newer, so that
+  the lock file holds no docutils with a known vulnerability. The package
+  still needs 3.11.
 * Interrupting or terminating ``git-mirror serve`` stops its running job.
 
 Fixed

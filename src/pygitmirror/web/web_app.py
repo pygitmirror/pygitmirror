@@ -8,7 +8,7 @@ from typing import Any
 from pygitmirror import __version__
 from pygitmirror.errors import GitMirrorError, MirrorInUseError, StoppedError
 from pygitmirror.git import Git, Watch
-from pygitmirror.hosts import PROVIDERS
+from pygitmirror.hosts import PROVIDERS, RateLimitPolicy
 from pygitmirror.mirror import Mirror, MirrorResult, Operation
 from pygitmirror.mirror._advice import advise
 from pygitmirror.web import _forms, _security, _storage
@@ -184,9 +184,13 @@ class WebApp:
         owner = repositories[0].owner
         to = _forms.text(data, "destination_owner") or owner
         watch = Watch()
+        source = _forms.host(data.get("source"), "source")
+        destination = _forms.host(data.get("destination"), "destination")
+        for host in (source, destination):
+            host.limit_waits(RateLimitPolicy(sleep=watch.sleep))
         mirror = Mirror(
-            _forms.host(data.get("source"), "source"),
-            _forms.host(data.get("destination"), "destination"),
+            source,
+            destination,
             workdir=self._workdir,
             owners={owner: to},
             git=self._git.watched(watch),
