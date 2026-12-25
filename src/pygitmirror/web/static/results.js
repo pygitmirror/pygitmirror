@@ -76,7 +76,7 @@ export function renderJob(job, dryRun) {
       : "Branches and tags, per repository.";
 
   byId("figures").replaceChildren(
-    figure(`${done.length}/${job.repositories.length}`, "repositories processed", "c2"),
+    figure(`${done.length - stopped}/${job.repositories.length}`, "repositories processed", "c2"),
     figure(sum((r) => r.plan.create.length), dryRun ? "to create" : "created", "c4"),
     figure(sum((r) => r.plan.update.length), dryRun ? "to update" : "updated", "c1"),
     figure(sum((r) => (r.pruned ? r.plan.delete.length : 0)), dryRun ? "to delete" : "deleted", "c3"),
