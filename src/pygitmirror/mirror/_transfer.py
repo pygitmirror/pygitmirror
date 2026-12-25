@@ -58,7 +58,7 @@ def _refuse_another_name(destination: Endpoint, info: RepositoryInfo) -> None:
 
 
 def _ensure_exists(
-    source: Endpoint, destination: Endpoint, dry_run: bool
+    git: Git, source: Endpoint, destination: Endpoint, dry_run: bool
 ) -> tuple[RepositoryInfo | None, bool]:
     """Create the destination when it is missing; return it and whether it was."""
     if not destination.host.has_api:
@@ -71,6 +71,7 @@ def _ensure_exists(
         return None, True
     # Private unless the source is known to be public.
     settings = source.host.get_repository(source.ref) if source.host.has_api else None
+    git.refuse_if_stopped()
     _logger.info("creating %s at %s", destination.ref, destination.host.url)
     info = destination.host.create_repository(
         destination.ref,
@@ -116,6 +117,7 @@ def _copy_default_branch(
         return
     if info is not None and info.default_branch == branch:
         return
+    git.refuse_if_stopped()
     _logger.info("setting the default branch of %s to %s", destination.ref, branch)
     destination.host.set_default_branch(destination.ref, branch)
 
@@ -168,7 +170,7 @@ def transfer(
 
     _logger.info("%s %s -> %s", operation, source.url, destination.url)
     source_refs = list_refs(git, source.url, source.config)
-    info, created = _ensure_exists(source, destination, dry_run)
+    info, created = _ensure_exists(git, source, destination, dry_run)
     # A repository which a dry run would create does not exist to be read.
     refs = {} if created and dry_run else list_refs(git, destination.url, destination.config)
     plan = MirrorPlan.compare(source_refs, refs)
@@ -215,6 +217,7 @@ def transfer(
         if list_refs(git, destination.url, destination.config) != source_refs:
             raise VerificationError(f"{destination.url} does not match {source.url} after the push")
     if archive_source and not dry_run:
+        git.refuse_if_stopped()
         _logger.info("archiving %s", source.url)
         try:
             source.host.archive_repository(source.ref)

@@ -115,3 +115,14 @@ def test_only_progress_is_taken_out_of_the_messages() -> None:
     watch = Watch(lambda phase, percent: seen.append((phase, percent)))
     watched._read_messages(iter(lines), messages, watch)  # type: ignore[arg-type]
     assert messages == lines[-3:] and seen == [("Counting objects", 45)]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="uses a shell script")
+def test_what_git_leaves_behind_does_not_hang_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(watched, "_GRACE", 0.5)
+    begin = time.monotonic()
+    runner = Git().watched(Watch())
+    assert runner.run("-c", "alias.leave=!sleep 30 & echo done", "leave", cwd=tmp_path) == "done\n"
+    assert time.monotonic() - begin < 10

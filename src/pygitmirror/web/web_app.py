@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from pygitmirror import __version__
-from pygitmirror.errors import GitMirrorError
+from pygitmirror.errors import GitMirrorError, MirrorInUseError, StoppedError
 from pygitmirror.git import Git, Watch
 from pygitmirror.hosts import PROVIDERS
 from pygitmirror.mirror import Mirror, MirrorResult, Operation
@@ -25,10 +25,12 @@ _LOCAL = ("localhost", "127.0.0.1", "[::1]")
 def _forgetting(mirror: Mirror, results: Iterator[MirrorResult]) -> Iterator[MirrorResult]:
     """Pass results on, deleting the local mirror of each repository once it is done."""
     for result in results:
-        try:
-            mirror.forget(result.source)
-        except GitMirrorError as error:
-            _logger.info("keeping a local copy: %s", error)
+        # A copy which this job did not use is not its to delete.
+        if not isinstance(result.error, StoppedError | MirrorInUseError):
+            try:
+                mirror.forget(result.source)
+            except GitMirrorError as error:
+                _logger.info("keeping a local copy: %s", error)
         yield result
 
 

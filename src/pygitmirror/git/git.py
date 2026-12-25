@@ -59,6 +59,14 @@ class Git:
         """Whether the commands are watched, so that progress is of use."""
         return self._watch is not None
 
+    def refuse_if_stopped(self) -> None:
+        """Raise an error when the watch was stopped, before a change without git.
+
+        :raises StoppedError: if the watch of the runner was stopped
+        """
+        if self._watch is not None and self._watch.stopped:
+            raise StoppedError
+
     def _environment(self, config: Mapping[str, str] | None) -> dict[str, str]:
         """Return the environment of a command, with its configuration."""
         env = dict(os.environ)
@@ -86,10 +94,9 @@ class Git:
         command = redact(shlex.join([self._executable, *args]))
         _logger.debug("%s", command)
         watch = self._watch
+        self.refuse_if_stopped()
         try:
             if watch is not None:
-                if watch.stopped:
-                    raise StoppedError
                 return run_watched(
                     [self._executable, *args],
                     watch,
@@ -109,8 +116,9 @@ class Git:
                 timeout=self._timeout,
                 check=False,
             )
-        except subprocess.TimeoutExpired as error:
-            raise GitError(command, None, f"no result after {self._timeout} seconds") from error
+        except subprocess.TimeoutExpired:
+            # Its text has the command with the credentials of a URL.
+            raise GitError(command, None, f"no result after {self._timeout} seconds") from None
         except OSError as error:
             raise GitError(command, None, str(error)) from error
 

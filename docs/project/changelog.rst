@@ -47,7 +47,7 @@ Added
 Changed
 ~~~~~~~
 
-* Interrupting ``git-mirror serve`` stops its running job.
+* Interrupting or terminating ``git-mirror serve`` stops its running job.
 
 Fixed
 ~~~~~
@@ -57,6 +57,10 @@ Fixed
 * **A token could reach the log.** Forgejo repeats a token which it refuses,
   and the error message passed that on. It is now hidden in what a server
   or git says.
+* A token with a line end, as from a file, works; it was refused with an
+  error which showed it.
+* The error of a git command which took too long no longer carries the
+  password of a URL in its cause.
 * The documentation of the token scopes for Gitea and Forgejo: creating a
   repository needs write access to ``organization``, and for one of the
   account to ``user`` as well.

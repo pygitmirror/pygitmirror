@@ -11,6 +11,11 @@ _URL = re.compile(r"(?:https?|ssh)://[^\s'\"]+")
 #: the repository the command was about.
 _GIT = (
     (
+        (".lock': file exists",),
+        "An operation which was killed left a lock of git behind. Delete the local copies, "
+        "then run it again; only the download is repeated.",
+    ),
+    (
         ("remote host identification has changed",),
         "The SSH key of the server at {url} is not the one in the known hosts. Either the "
         "server has a new key, or something else answers in its place. Ask whoever runs "

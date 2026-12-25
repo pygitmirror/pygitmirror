@@ -80,3 +80,20 @@ def test_a_job_shows_the_progress_of_git() -> None:
     job.start()
     job.wait(5)
     assert job.to_dict()["progress"] is None
+
+
+def test_stopping_keeps_the_copies_which_the_job_did_not_use(client: Client, folders: Path) -> None:
+    job = f"/api/jobs/{body(client.post('/api/jobs', {**DATA, 'keep_copies': True}))['id']}"
+    _until((folders / "pushing").exists)
+    client.post(f"{job}/stop", {})
+    _until(lambda: body(client.get(job))["state"] == "done")
+    copies = body(client.get("/api/storage"))["copies"]
+    assert copies
+    (folders / "pushing").unlink()
+    git("branch", "more", cwd=folders / "source" / "org" / "first")
+    job = f"/api/jobs/{body(client.post('/api/jobs', {**DATA, 'keep_copies': False}))['id']}"
+    _until((folders / "pushing").exists)
+    client.post(f"{job}/stop", {})
+    _until(lambda: body(client.get(job))["state"] == "done")
+    # The first is done and its copy deleted; the second was stopped.
+    assert set(body(client.get("/api/storage"))["copies"]) == {"org/second"}

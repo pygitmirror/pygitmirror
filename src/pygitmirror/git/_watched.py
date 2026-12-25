@@ -34,7 +34,8 @@ def _signal(process: "subprocess.Popen[str]", *, kill: bool = False) -> None:
     if sys.platform == "win32":
         process.kill()
         return
-    with contextlib.suppress(ProcessLookupError):
+    # macOS refuses a signal to a group of which only a finished process is left.
+    with contextlib.suppress(ProcessLookupError, PermissionError):
         os.killpg(process.pid, signal.SIGKILL if kill else signal.SIGTERM)
 
 
@@ -46,6 +47,25 @@ def _end(process: "subprocess.Popen[str]") -> None:
     except subprocess.TimeoutExpired:
         _signal(process, kill=True)
         process.wait()
+
+
+def _finish(process: "subprocess.Popen[str]", readers: Sequence[threading.Thread]) -> None:
+    """Wait for the rest of the output, also when a command left others behind.
+
+    What git started, such as a helper for credentials, can outlive it and
+    keep the pipes open. It is ended after the time of grace.
+    """
+    deadline = time.monotonic() + _GRACE
+    for reader in readers:
+        reader.join(max(deadline - time.monotonic(), 0))
+    if any(reader.is_alive() for reader in readers):
+        _signal(process, kill=True)
+    for reader, stream in zip(readers, (process.stdout, process.stderr), strict=True):
+        reader.join(1)
+        # Closing a pipe which is still read would wait for the reader. A
+        # process which left the group can hold it; its thread ends with it.
+        if stream is not None and not reader.is_alive():
+            stream.close()
 
 
 def _read_messages(stream: IO[str], messages: list[str], watch: Watch) -> None:
@@ -82,7 +102,7 @@ def run_watched(
     deadline = None if timeout is None else time.monotonic() + timeout
     output: list[str] = []
     messages: list[str] = []
-    with subprocess.Popen(  # noqa: S603 - a list of arguments, without a shell
+    process = subprocess.Popen(  # noqa: S603 - a list of arguments, without a shell
         command,
         cwd=cwd,
         env=env,
@@ -94,34 +114,33 @@ def run_watched(
         errors="replace",
         # A group of its own, so that what git starts can be ended with it.
         start_new_session=True,
-    ) as process:
-        assert process.stdout and process.stderr  # noqa: S101 - both are pipes
-        readers = [
-            threading.Thread(target=output.extend, args=(process.stdout,), daemon=True),
-            threading.Thread(
-                target=_read_messages, args=(process.stderr, messages, watch), daemon=True
-            ),
-        ]
-        for reader in readers:
-            reader.start()
-        try:
-            while True:
-                try:
-                    process.wait(_INTERVAL)
+    )
+    assert process.stdout and process.stderr  # noqa: S101 - both are pipes
+    readers = [
+        threading.Thread(target=output.extend, args=(process.stdout,), daemon=True),
+        threading.Thread(
+            target=_read_messages, args=(process.stderr, messages, watch), daemon=True
+        ),
+    ]
+    for reader in readers:
+        reader.start()
+    try:
+        while True:
+            try:
+                process.wait(_INTERVAL)
+                break
+            except subprocess.TimeoutExpired:
+                if watch.stopped:
+                    _end(process)
+                    ended = True
                     break
-                except subprocess.TimeoutExpired:
-                    if watch.stopped:
-                        _end(process)
-                        ended = True
-                        break
-                    if deadline is not None and time.monotonic() > deadline:
-                        raise subprocess.TimeoutExpired(command, timeout or 0) from None
-        except BaseException:
-            _end(process)
-            raise
-        finally:
-            for reader in readers:
-                reader.join(_GRACE)
+                if deadline is not None and time.monotonic() > deadline:
+                    raise subprocess.TimeoutExpired(command, timeout or 0) from None
+    except BaseException:
+        _end(process)
+        raise
+    finally:
+        _finish(process, readers)
     # A command which was done at that very moment has done its work.
     if ended and process.returncode != 0:
         raise StoppedError

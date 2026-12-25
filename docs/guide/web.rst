@@ -151,7 +151,10 @@ upload.
 **Stop** ends a running job. The repository in work and those after it are
 shown as stopped, and what was copied before stays. A sync which is stopped
 may have written some branches of the repository in work already; run the
-job again to complete it. Interrupting the server stops its job as well.
+job again to complete it. Ending the server stops its job as well.
+A request to the API of a server which is under way is finished first; when
+that server limits requests, this takes up to five minutes, and the change
+which waits is still made.
 
 .. image:: /_static/page-results-light.png
    :class: only-light

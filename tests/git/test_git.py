@@ -87,3 +87,12 @@ def test_a_token_which_a_server_repeats_is_hidden(tmp_path: Path) -> None:
         Git().run("0123456789abcdef", cwd=tmp_path, config=config)
     assert "***" in raised.value.output
     assert "0123456789abcdef" not in raised.value.output
+
+
+def test_a_timeout_keeps_no_credentials(tmp_path: Path) -> None:
+    with pytest.raises(GitError) as raised:
+        Git(timeout=0.2).run(
+            "-c", "alias.wait=!sleep 2 #", "wait", "https://me:secret@example.com", cwd=tmp_path
+        )
+    assert "secret" not in str(raised.value)
+    assert raised.value.__cause__ is None and raised.value.__suppress_context__

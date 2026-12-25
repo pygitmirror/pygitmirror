@@ -1,5 +1,10 @@
 import json
+import os
+import signal
+import subprocess
+import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
@@ -60,3 +65,27 @@ def test_the_default_folder_is_in_the_cache_of_the_user(
     assert cache_folder() == tmp_path / "git-mirror"
     monkeypatch.delenv("XDG_CACHE_HOME")
     assert cache_folder() == Path.home() / ".cache" / "git-mirror"
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows has no such signals")
+@pytest.mark.parametrize("name", ["SIGTERM", "SIGHUP"])
+def test_a_signal_closes_the_application(tmp_path: Path, name: str) -> None:
+    code = (
+        "import sys\n"
+        "from pygitmirror.web import WebApp, serve\n"
+        "app = WebApp(sys.argv[1])\n"
+        "app.close = lambda: print('closed', flush=True)\n"
+        "serve(app, port=0)\n"
+    )
+    with subprocess.Popen(
+        [sys.executable, "-c", code, str(tmp_path)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as process:
+        assert process.stderr is not None
+        assert "running" in process.stderr.readline()
+        time.sleep(0.3)
+        process.send_signal(getattr(signal, name))
+        output, _ = process.communicate(timeout=20)
+    assert output == "closed\n" and process.returncode == 0
