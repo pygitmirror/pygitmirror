@@ -114,6 +114,9 @@ The image
 * Runs as a user which is not root, needs no capabilities, and works with
   a read-only file system and a temporary ``/tmp``.
 * Writes only to ``/data``.
+* Holds no SSH key. A key and the known hosts come from a folder which the
+  user mounts read-only at ``/ssh``, and are never copied. SSH refuses a
+  server which is not in the known hosts (``StrictHostKeyChecking yes``).
 * Its base image and the actions of the workflows are updated monthly by
   Dependabot.
 

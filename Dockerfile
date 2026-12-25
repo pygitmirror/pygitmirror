@@ -31,6 +31,16 @@ RUN apk add --no-cache python3 git openssh-client-default ca-certificates \
     && mkdir /data \
     && chown mirror:mirror /data
 COPY --from=build /install /opt/git-mirror
+# git over SSH works once a folder with a key and the known hosts is mounted
+# at /ssh. A server which is not in the known hosts is refused, never added.
+COPY <<EOF /etc/ssh/ssh_config.d/git-mirror.conf
+IdentityFile /ssh/id_ed25519
+IdentityFile /ssh/id_ecdsa
+IdentityFile /ssh/id_rsa
+UserKnownHostsFile /ssh/known_hosts
+StrictHostKeyChecking yes
+BatchMode yes
+EOF
 # git and ssh look for their settings in HOME, which must exist and may be empty.
 ENV PYTHONPATH=/opt/git-mirror \
     PYTHONDONTWRITEBYTECODE=1 \

@@ -91,8 +91,9 @@ IMAGE_VERSION = $(shell uvx --quiet --with hatch-vcs hatchling version)
 docker-build:  ## Build the image of the page for this machine
 	docker build --build-arg VERSION=$(IMAGE_VERSION) --tag $(IMAGE):dev .
 
-docker-check:  ## Check that the built image starts and is locked down
+docker-check:  ## Check that the built image starts, is locked down and copies over SSH
 	uv run --no-project python .github/scripts/check_image.py $(IMAGE):dev
+	uv run --no-project python .github/scripts/check_image_ssh.py $(IMAGE):dev
 
 docker-publish:  ## Build the image for both architectures and push it
 	docker buildx build --platform linux/amd64,linux/arm64 \

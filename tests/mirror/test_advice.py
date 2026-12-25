@@ -31,6 +31,25 @@ SAID = [
         " ! [remote rejected] master (deletion of the current branch prohibited)",
         "does not delete its default branch",
     ),
+    (
+        "No ED25519 host key is known for git.example.com and you have requested strict "
+        "checking.\nHost key verification failed.\nfatal: Could not read from remote "
+        "repository.\n\nPlease make sure you have the correct access rights\nand the "
+        "repository exists.",
+        "not in the known hosts",
+    ),
+    (
+        "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n"
+        "Host key for git.example.com has changed and you have requested strict checking.\n"
+        "Host key verification failed.",
+        "is not the one in the known hosts",
+    ),
+    (
+        'Load key "/ssh/id_ed25519": Permission denied\n'
+        "git@git.example.com: Permission denied (publickey,password,keyboard-interactive).\n"
+        "fatal: Could not read from remote repository.",
+        "did not accept a key",
+    ),
     ("error: unable to write file: No space left on device", "disk of the local copies is full"),
     ("remote: error: File big.bin is 150 MB; this exceeds the file size limit of 100 MB", "size"),
     ("remote: This repository is archived.", "archived"),

@@ -94,9 +94,45 @@ the file system of the container read-only and drops its privileges:
    docker compose up -d && docker compose logs git-mirror
 
 The image holds Alpine Linux, Python, git, the SSH client and the package.
-It runs as a user which is not root. Use HTTP or HTTPS addresses with
-tokens in the image; git over SSH needs a key and the known hosts inside
-the container, which has not been set up or tried yet.
+It runs as a user which is not root. HTTP and HTTPS addresses with tokens
+work as they are; SSH needs the folder which the next section describes.
+
+Git over SSH with Docker
+------------------------
+
+The image has no key and trusts no SSH server. Give it both in a folder
+made for this purpose, not your own ``~/.ssh``:
+
+.. code-block:: bash
+
+   mkdir ssh
+   ssh-keygen -t ed25519 -N "" -C git-mirror -f ssh/id_ed25519
+   ssh-keyscan git.example.com > ssh/known_hosts    # -p 2222 for another port
+   ssh-keygen -l -f ssh/known_hosts                 # compare with the server's
+
+   # Let the user of the image, and nobody else, read the key.
+   docker run --rm --user 0 --entrypoint chown -v "$PWD/ssh:/ssh:z" \
+       ghcr.io/pygitmirror/pygitmirror 10001 /ssh/id_ed25519
+
+Add ``ssh/id_ed25519.pub`` to your account on the servers. Then start the
+page with one more option, ``-v "$PWD/ssh:/ssh:ro,z"``, or remove the ``#``
+before the same line in ``compose.yaml``. In the page, enter an address such
+as ``ssh://git@git.example.com`` as the address for git; the token is then
+used for the API only.
+
+* The key is called ``id_ed25519``, ``id_ecdsa`` or ``id_rsa``, and has no
+  passphrase, since nobody is there to type it. Remove it from the servers
+  when you no longer need it.
+* ``ssh-keyscan`` believes whatever answers. Compare the fingerprints with
+  those which the server or its administrator publishes. A server which is
+  not in ``known_hosts``, or has another key, is refused.
+* The ``chown`` is needed because the image runs as user 10001, and SSH
+  wants a key which others cannot read. After it, you cannot read the key
+  either, but you can delete it.
+* ``z`` lets the container read the folder on systems with SELinux, by
+  giving the folder a new label, and changes nothing on others.
+* The SSH agent of your machine cannot be used: it answers its own user
+  only.
 
 Disk space
 ----------
@@ -201,6 +237,12 @@ git or the server said behind "What the server said".
    * - The token is not allowed to do this
      - give it read access to the source and write access to the
        destination; :doc:`hosts` lists what each host calls that
+   * - The SSH server is not in the known hosts, or its key is another one
+     - compare the key with what the server publishes, then add it to
+       ``known_hosts``
+   * - The SSH server did not accept a key
+     - add the public key to your account there; with Docker, see `Git over
+       SSH with Docker`_
    * - The owner does not exist
      - create the user, organization or group at the destination; owners
        are not created

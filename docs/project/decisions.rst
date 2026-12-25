@@ -171,6 +171,18 @@ The page
    Python, git and the SSH client are all it needs. An official Python
    image would bring pip and a second copy of what Alpine has.
 
+**The image takes its SSH key from a folder mounted at** ``/ssh``.
+   The settings are a file of ``ssh`` in the image, so they apply to the
+   image only. The user gives the key to user 10001 with one ``chown`` in a
+   container, which needs no root on the machine and also fits a Docker
+   which maps user numbers. The alternatives were tried: ``ssh`` does not
+   run as a user without an entry in ``/etc/passwd``, which rules out
+   ``--user``; ``ssh-agent`` answers its own user and root only, which rules
+   out forwarding its socket; and a key which everyone can read works as
+   long as another user owns it, but is not something to recommend. An
+   entry point which starts as root to copy the key would give up a
+   container without root.
+
 **The page keeps its local copies in the cache folder of the user.**
    The command uses the current folder, as it always did. A page is
    started from anywhere, and would scatter folders where it was started.
