@@ -11,6 +11,23 @@ _URL = re.compile(r"(?:https?|ssh)://[^\s'\"]+")
 #: the repository the command was about.
 _GIT = (
     (
+        ("remote host identification has changed",),
+        "The SSH key of the server at {url} is not the one in the known hosts. Either the "
+        "server has a new key, or something else answers in its place. Ask whoever runs "
+        "the server before you replace the key in the known hosts.",
+    ),
+    (
+        ("host key verification failed",),
+        "The SSH server at {url} is not in the known hosts, so it is not trusted. Add its "
+        "key to the known_hosts file, after comparing it with what the server publishes.",
+    ),
+    (
+        ("permission denied (",),
+        "The SSH server at {url} did not accept a key. Add the public key to your account "
+        "there, and check that the private key can be read, belongs to it, and has no "
+        "passphrase unless an agent holds it.",
+    ),
+    (
         ("refusing to delete the current branch", "deletion of the current branch prohibited"),
         "The destination does not delete its default branch, which the source no longer "
         "has. Choose the default branch of the source in the settings of the repository "

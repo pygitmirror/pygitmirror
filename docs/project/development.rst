@@ -81,7 +81,8 @@ Run ``make`` without arguments to list the targets.
    * - ``make docker-build``
      - build the image of the page for this machine
    * - ``make docker-check``
-     - check that the built image starts and is locked down
+     - check that the built image starts, is locked down, and copies over
+       SSH from a server in a second container
    * - ``make docker-publish``
      - build the image for both architectures and push it
    * - ``make report-daily-run``

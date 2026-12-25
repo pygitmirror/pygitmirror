@@ -119,6 +119,12 @@ The image
   tags are not in the build context.
 * **A version between releases has a plus sign**, which a tag of an image
   cannot have. Only releases are pushed.
+* **ssh ignores** ``HOME`` and takes the home folder from ``/etc/passwd``.
+  The settings of the image are therefore in ``/etc/ssh/ssh_config.d``.
+  A key file named there may be missing without a message.
+* **ssh checks the mode of a key only if the user who runs it owns it.** An
+  unreadable key gives ``Load key ...: Permission denied``, followed by the
+  refusal of the server, as a key which the server does not know does.
 * **Inside a container** ``localhost`` **is the container.** A server on
   the machine is ``host.docker.internal``.
 

@@ -111,7 +111,8 @@ The same option serves a server whose SSH port is not the default, such as
 
 ``git-mirror`` never waits for input. The host key of an SSH server must be
 known already, and a key with a passphrase must be loaded in the agent;
-otherwise the operation fails instead of hanging.
+otherwise the operation fails instead of hanging. The Docker image takes
+its key and the known hosts from a folder; see :doc:`web`.
 
 Plain git servers
 -----------------
