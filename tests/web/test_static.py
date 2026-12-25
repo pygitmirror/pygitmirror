@@ -57,7 +57,8 @@ def test_modules_import_files_which_exist() -> None:
 
 
 def test_the_remembered_fields_are_listed_and_none_is_a_token() -> None:
-    text = FILES["servers.js"][0].decode()
+    # git may write the line ends of Windows when it checks the files out.
+    text = FILES["servers.js"][0].decode().replace("\r\n", "\n")
     assert not re.search("token|FormData|type=.password", text, re.IGNORECASE)
     listed = re.findall(r'^  "?([a-z-]+)"?: (?:\(\) => true|isPlainAddress|isOwner),$', text, re.M)
     roles = ("source", "destination")

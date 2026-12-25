@@ -1,3 +1,5 @@
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -5,6 +7,19 @@ import pytest
 from pygitmirror import ConfigError, MirrorInUseError
 from pygitmirror.git import MirrorLock
 from tests.holder import held_elsewhere
+
+
+def _take_soon(lock: MirrorLock) -> None:
+    """Take a lock whose process was killed, which Windows frees a moment later."""
+    deadline = time.monotonic() + (10 if sys.platform == "win32" else 0)
+    while True:
+        try:
+            with lock:
+                return
+        except MirrorInUseError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.1)
 
 
 def test_another_process_is_refused_until_the_first_one_ends(tmp_path: Path) -> None:
@@ -19,8 +34,7 @@ def test_another_process_is_refused_until_the_first_one_ends(tmp_path: Path) -> 
         # A process which is killed cannot release anything itself.
         process.kill()
         process.wait()
-        with MirrorLock(tmp_path, mirror):
-            pass
+        _take_soon(MirrorLock(tmp_path, mirror))
 
 
 def test_the_lock_holds_within_a_process_and_can_be_taken_again(tmp_path: Path) -> None:

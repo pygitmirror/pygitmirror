@@ -41,8 +41,9 @@ class MirrorLock:
     """The exclusive use of one local mirror, as a context manager.
 
     The operating system holds the lock on an open file and releases it when
-    the process ends, however it ends: a lock is never left behind. It also
-    keeps two threads of one process apart.
+    the process ends, however it ends: a lock is never left behind. Windows
+    may take a moment to release that of a killed process. It also keeps two
+    threads of one process apart.
 
     The lock files are in a folder of their own in the work folder, outside
     the mirrors, and stay there: a file which is deleted while another
