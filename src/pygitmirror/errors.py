@@ -51,6 +51,14 @@ class ApiError(GitMirrorError):
         super().__init__(message)
 
 
+class ArchiveError(ApiError):
+    """The source could not be archived after it was copied and verified."""
+
+
+class MirrorInUseError(GitMirrorError):
+    """Another operation is using the local mirror of the repository."""
+
+
 class DivergedError(GitMirrorError):
     """The destination has commits or tags which the source does not have.
 
@@ -65,6 +73,13 @@ class DivergedError(GitMirrorError):
             f"the destination differs from the source in {shown}; "
             "use sync to overwrite the destination"
         )
+
+
+class StoppedError(GitMirrorError):
+    """The operation was stopped on request before it was finished."""
+
+    def __init__(self) -> None:
+        super().__init__("stopped before it was finished; run it again to complete it")
 
 
 class EmptySourceError(GitMirrorError):

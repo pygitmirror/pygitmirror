@@ -22,6 +22,7 @@ class GogsHost(GitHubStyleHost):
     provider: ClassVar[str] = "gogs"
     can_archive: ClassVar[bool] = False
     can_set_default_branch: ClassVar[bool] = False
+    _size_unit: ClassVar[int] = 1
 
     def _unsupported(self, action: str) -> NoReturn:
         raise UnsupportedError(f"the API of Gogs cannot {action}; do it on the page of {self.url}")

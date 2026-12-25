@@ -77,3 +77,14 @@ def test_plain_host() -> None:
     ):
         with pytest.raises(UnsupportedError):
             call()
+
+
+def test_a_token_from_a_file_loses_its_line_end() -> None:
+    host = make_host("gitea", url="https://git.example.com", token="secret\n")
+    assert (
+        host.git_config()
+        == make_host("gitea", url="https://git.example.com", token="secret").git_config()
+    )
+    with pytest.raises(ConfigError) as raised:
+        make_host("gitea", url="https://git.example.com", token="secret\nmore")
+    assert "secret" not in str(raised.value)

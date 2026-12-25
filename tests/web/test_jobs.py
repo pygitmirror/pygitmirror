@@ -4,9 +4,10 @@ from typing import Any
 
 import pytest
 
-from pygitmirror import ApiError, GiteaHost, PlainHost
+from pygitmirror import ApiError, GiteaHost, PlainHost, RepositoryInfo, RepositoryRef
 from pygitmirror.web import _forms
 from tests.helpers import Workshop, git, refs
+from tests.holder import held_elsewhere
 from tests.web.conftest import Client, body
 
 
@@ -85,6 +86,19 @@ def test_a_failed_request_is_explained(client: Client, monkeypatch: pytest.Monke
     assert "answered 401" in body(response)["details"]
 
 
+def test_a_list_has_the_sizes_which_are_known(
+    client: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = [
+        RepositoryInfo(RepositoryRef("org", "one"), size=2048),
+        RepositoryInfo(RepositoryRef("org", "two")),
+    ]
+    monkeypatch.setattr(GiteaHost, "list_repositories", lambda self, owner: found)
+    host = {"provider": "gitea", "url": "http://git.example.com", "token": "t"}
+    answer = body(client.post("/api/repositories", {"host": host, "owner": "org"}))
+    assert [item["size"] for item in answer["repositories"]] == [2048, None]
+
+
 def test_copies_are_kept_or_deleted(
     client: Client, servers: tuple[Workshop, Path], workdir: Path
 ) -> None:
@@ -95,8 +109,18 @@ def test_copies_are_kept_or_deleted(
     assert (workdir / "org" / "repo.git" / "HEAD").is_file()
     storage = body(client.get("/api/storage"))
     assert storage["mirrors"] == 1 and storage["used"] > 0 and storage["free"] > 0
-    assert body(client.post("/api/storage/clear", {})) == {"deleted": 1}
+    assert body(client.post("/api/storage/clear", {})) == {"deleted": 1, "in_use": 0}
     assert not (workdir / "org").exists() and workdir.is_dir()
+
+
+def test_a_copy_which_another_process_uses_is_not_deleted(
+    client: Client, servers: tuple[Workshop, Path], workdir: Path
+) -> None:
+    _job(client)
+    with held_elsewhere(workdir, workdir / "org" / "repo.git"):
+        job = _job(client, keep_copies=False)
+    assert job["error"] is None and job["results"][0]["ok"]
+    assert (workdir / "org" / "repo.git" / "HEAD").is_file()
 
 
 def test_invalid_jobs_are_refused(client: Client, servers: tuple[Workshop, Path]) -> None:

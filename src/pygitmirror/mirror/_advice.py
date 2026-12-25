@@ -2,7 +2,7 @@
 
 import re
 
-from pygitmirror.errors import ApiError, GitError, GitMirrorError
+from pygitmirror.errors import ApiError, ArchiveError, GitError, GitMirrorError, MirrorInUseError
 
 _URL = re.compile(r"(?:https?|ssh)://[^\s'\"]+")
 
@@ -10,6 +10,28 @@ _URL = re.compile(r"(?:https?|ssh)://[^\s'\"]+")
 #: match wins, so the more specific phrases come first. ``{url}`` stands for
 #: the repository the command was about.
 _GIT = (
+    (
+        (".lock': file exists",),
+        "An operation which was killed left a lock of git behind. Delete the local copies, "
+        "then run it again; only the download is repeated.",
+    ),
+    (
+        ("remote host identification has changed",),
+        "The SSH key of the server at {url} is not the one in the known hosts. Either the "
+        "server has a new key, or something else answers in its place. Ask whoever runs "
+        "the server before you replace the key in the known hosts.",
+    ),
+    (
+        ("host key verification failed",),
+        "The SSH server at {url} is not in the known hosts, so it is not trusted. Add its "
+        "key to the known_hosts file, after comparing it with what the server publishes.",
+    ),
+    (
+        ("permission denied (",),
+        "The SSH server at {url} did not accept a key. Add the public key to your account "
+        "there, and check that the private key can be read, belongs to it, and has no "
+        "passphrase unless an agent holds it.",
+    ),
     (
         ("refusing to delete the current branch", "deletion of the current branch prohibited"),
         "The destination does not delete its default branch, which the source no longer "
@@ -116,20 +138,32 @@ _SSO = (
     "settings of your GitHub account, then run it again."
 )
 
+_IN_USE = (
+    "Another git-mirror, or another page, is copying this repository with the same folder "
+    "of local copies. Wait until it is finished, then run it again; nothing was copied."
+)
+
+_ARCHIVE = (
+    "The repository was copied and checked, but the token may not archive the source. Give "
+    "it write access to the settings of the source and run it again, or archive the source "
+    "by hand."
+)
+
 #: What an API answers, by HTTP status.
 _API = {
     0: "The server cannot be reached. Check the address. Inside a container, a server on "
     "this machine is host.docker.internal, not localhost.",
     401: "The server did not accept the token. Check that it is complete, has not "
     "expired, and belongs to this server.",
-    403: "The token is not allowed to do this. To create repositories it needs write "
-    "access to the owner at the destination.",
+    403: "The token is not allowed to do this. It needs to read the source, and to create "
+    "repositories it needs write access to the owner at the destination.",
     404: "The owner does not exist on the server, or the token cannot see it. An owner "
     "is not created: create the user, organization or group first.",
     409: "The server says a repository of this name exists already but cannot be used.",
     422: "The server refused the request. A repository of this name may exist already, "
     "or the name is not allowed there.",
-    429: "The server limits how many requests it takes. Wait a while and run it again.",
+    429: "The server limits how many requests it takes. Wait a while and run it again; "
+    "the details say when the limit ends, if the server told.",
 }
 
 
@@ -153,6 +187,8 @@ def advise(error: GitMirrorError) -> str | None:
     :returns: a sentence or two for the person who ran the operation, or
         ``None`` when the message of the error is the best there is
     """
+    if isinstance(error, MirrorInUseError):
+        return _IN_USE
     if isinstance(error, GitError):
         return _of_git(error)
     if isinstance(error, ApiError):
@@ -163,5 +199,8 @@ def advise(error: GitMirrorError) -> str | None:
             return _API[429]
         if error.status == 403 and "saml" in said:
             return _SSO
+        # The source was read before, so a 404 hides a missing permission too.
+        if isinstance(error, ArchiveError) and error.status in (403, 404):
+            return _ARCHIVE
         return _API.get(error.status)
     return None

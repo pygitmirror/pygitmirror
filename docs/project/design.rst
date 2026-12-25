@@ -45,7 +45,8 @@ The layers
      - Responsibility
    * - ``pygitmirror.git``
      - Runs the git executable. ``Git`` runs one command, never
-       interactively. ``LocalMirror`` is a bare repository which is made
+       interactively. A ``Watch`` stops the commands of a runner and is
+       told their progress. ``LocalMirror`` is a bare repository which is made
        equal to a source by a fetch and pushed to a destination. Functions
        read the branches, tags and default branch of a repository on a
        server.
@@ -53,7 +54,8 @@ The layers
      - One class per service, derived from ``Host``. A host answers where
        the git data of a repository is and how git authenticates there, and
        it reads, creates, lists and changes repositories through the API.
-       ``ApiClient`` sends the requests.
+       ``ApiClient`` sends the requests, and ``RateLimitPolicy`` decides
+       when one which the server refused because of a limit is sent again.
    * - ``pygitmirror.mirror``
      - The operations. ``Mirror`` is the entry point of the library;
        ``MirrorPlan`` is the difference between two repositories and
@@ -127,6 +129,24 @@ The steps are ordered so that an operation which fails leaves both hosts
 usable, and can be run again: nothing is deleted before everything was
 added, and the source is archived only after the copy was verified.
 
+Stopping and progress
+---------------------
+
+``Git.watched(watch)`` returns a runner whose commands follow a ``Watch``.
+Without one, git runs quietly and to its end, as in the command.
+
+* **Stopping** asks the running git command, and every process it started,
+  to end, so that it removes its lock files; after five seconds it is
+  killed. Every later command of the runner raises ``StoppedError``. An
+  operation is thus left between two steps or within one, as by a failure,
+  and the order of the steps keeps that harmless. ``Mirror.run`` gives the
+  repositories which were not completed a result with ``stopped`` set.
+* **Progress** is read from the error stream of a fetch and a push while
+  they run. ``_watched.py`` takes the progress and the list of changed
+  references out of that stream, so that an error holds only what git and
+  the server said about the failure, and ``_advice.py`` cannot mistake a
+  branch name for a message.
+
 The local mirror
 ----------------
 
@@ -142,6 +162,16 @@ passes through a bare repository on the machine which runs the operation.
   stores no address and no credential, and can be deleted or moved at any
   time. It is a cache: losing it costs one full download.
 * It is at ``<workdir>/<owner>/<name>.git``, named after the source.
+* **One operation at a time uses it.** ``MirrorLock`` is held from the
+  fetch in step 5 to the last push in step 9, in a dry run too, and while
+  the mirror is deleted. Two servers can have a repository of the same
+  name: without the lock, one operation could push what another fetched.
+  The steps before and after do not touch the mirror, so an operation
+  with nothing to change needs no lock. Who finds the mirror locked fails
+  with ``MirrorInUseError`` and does not wait.
+* The lock is one of the operating system (``flock``, or ``msvcrt.locking``
+  on Windows) on ``<workdir>/.locks/<owner>/<name>.git.lock``. It ends
+  with the process; the empty file stays.
 
 Credentials
 -----------
@@ -233,9 +263,12 @@ has no dependencies and the image stays small.
        providers the page offers.
    * - ``job.py``, ``job_registry.py``
      - A job runs ``Mirror.run`` in a thread and collects each result as
-       it arrives; the registry starts one job at a time.
+       it arrives; the registry starts one job at a time. A job has a
+       ``Watch``, through which it is stopped and learns the progress.
    * - ``_storage.py``
-     - Measures and deletes the local mirrors.
+     - Measures the local mirrors, and deletes those not in use. The page
+       compares what they hold and what is free with the sizes in the list
+       of the source.
    * - ``_static.py``
      - Reads the files of the page once and serves them by name.
    * - ``_server.py``

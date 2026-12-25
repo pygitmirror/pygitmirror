@@ -109,15 +109,18 @@ def start_gogs(name: str, port: int, folder: Path) -> Host:
         return make_host("gogs", url=url, token=json.load(answer)["sha1"])
 
 
-def start(server: str, name: str, port: int, folder: Path) -> Host:
-    """Start a server and return it as a host, with the token of a new user."""
+def start(server: str, name: str, port: int, folder: Path, *options: str) -> Host:
+    """Start a server and return it as a host, with the token of a new user.
+
+    The options are those of ``docker run``; Gogs takes none.
+    """
     subprocess.run(["docker", "rm", "--force", name], check=False, capture_output=True)
     if server == "gogs":
         return start_gogs(name, port, folder)
     settings = [f"--env={server.upper()}__{key}={value}" for key, value in SETTINGS.items()]
     url = f"http://127.0.0.1:{port}"
     publish = f"--publish=127.0.0.1:{port}:3000"
-    run("docker", "run", "--detach", "--name", name, publish, *settings, IMAGES[server])
+    run("docker", "run", "--detach", "--name", name, publish, *options, *settings, IMAGES[server])
     print(f"{server} {json.loads(wait(f'{url}/api/v1/version'))['version']} at {url}")
     admin = ("docker", "exec", "--user", "git", name, server, "admin", "user")
     run(*admin, "create", "--admin", "--username", "tester", "--password", PASSWORD,

@@ -31,6 +31,14 @@ class HostSettings:
     username: str | None = None
     token_env: str | None = None
 
+    def token_variable(self, role: str) -> str:
+        """Return the name of the environment variable which holds the token.
+
+        :param role: ``source`` or ``destination``
+        :returns: the name which the settings give, or the default of the role
+        """
+        return self.token_env or f"GIT_MIRROR_{role.upper()}_TOKEN"
+
     def make_host(self, role: str, environ: Mapping[str, str]) -> Host:
         """Create the host, with its token from the environment.
 
@@ -40,7 +48,7 @@ class HostSettings:
         :raises ConfigError: if the named variable is not set, or a setting
             is invalid
         """
-        token = environ.get(self.token_env or f"GIT_MIRROR_{role.upper()}_TOKEN")
+        token = environ.get(self.token_variable(role))
         if self.token_env and not token:
             raise ConfigError(
                 f"the environment variable {self.token_env} of the {role} token is not set"

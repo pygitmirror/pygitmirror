@@ -105,12 +105,20 @@ The single-repository methods raise. All errors derive from
      - a git command failed; ``output`` has what git said
    * - :class:`~pygitmirror.errors.ApiError`
      - a request to a host failed; ``status`` has the HTTP status
+   * - :class:`~pygitmirror.errors.ArchiveError`
+     - the source was copied and checked, but the request to archive it failed;
+       it is an ``ApiError``
    * - :class:`~pygitmirror.errors.DivergedError`
      - a clone or migration would have to overwrite ``refs``
+   * - :class:`~pygitmirror.errors.StoppedError`
+     - a :class:`~pygitmirror.git.watch.Watch` stopped the operation; run it
+       again to complete it
    * - :class:`~pygitmirror.errors.VerificationError`
      - the destination of a migration does not equal the source
    * - :class:`~pygitmirror.errors.EmptySourceError`
      - a sync would delete everything at the destination
+   * - :class:`~pygitmirror.errors.MirrorInUseError`
+     - another operation is using the local mirror in the ``workdir``
    * - :class:`~pygitmirror.errors.UnsupportedError`
      - the host cannot do what was asked
    * - :class:`~pygitmirror.errors.ConfigError`
@@ -135,9 +143,22 @@ The library is written to be driven by a long-running program:
 
      mirror = Mirror(source, destination, git=Git(allowed_protocols=("https", "ssh"), timeout=3600))
 
-Two calls must not use the same local mirror at the same time: give
-concurrent jobs for the same repository different ``workdir`` folders, or
-run them one after the other.
+* To stop an operation from another thread, or to follow it, give the
+  runner of git a :class:`~pygitmirror.git.watch.Watch`:
+
+  .. code-block:: python
+
+     from pygitmirror import Git, Watch
+
+     watch = Watch(lambda phase, percent: print(phase, percent))
+     mirror = Mirror(source, destination, git=Git().watched(watch))
+     # in another thread: watch.stop()
+
+Threads and processes may share a ``workdir``. Each local mirror has a lock:
+a second call which needs the same one at the same time fails at once with
+:class:`~pygitmirror.errors.MirrorInUseError` and can be repeated later.
+Give jobs which must run at the same time for the same repository different
+``workdir`` folders.
 
 The page of the package, :doc:`web`, is such a program, in
 ``pygitmirror.web``. ``WebApp`` can be served by another HTTP server
@@ -148,4 +169,5 @@ Logging
 
 The package logs to the logger ``pygitmirror`` and configures nothing. At
 ``INFO`` it logs each operation and each change of a host; at ``DEBUG``
-every git command and request. Tokens are never logged.
+every git command and request. A wait for a host which limits requests is a
+``WARNING``. Tokens are never logged.

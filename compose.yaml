@@ -13,6 +13,9 @@ services:
       # The local copies of the repositories. It needs room for the largest
       # repository, or for all of them when the copies are kept.
       - git-mirror-data:/data
+      # For git over SSH: a folder with a key and the known hosts, prepared
+      # as the guide of the page describes.
+      # - ./ssh:/ssh:ro,z
     # Lets the container reach a server which runs on this machine, under
     # the name host.docker.internal.
     extra_hosts:

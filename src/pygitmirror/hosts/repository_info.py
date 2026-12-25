@@ -17,6 +17,8 @@ class RepositoryInfo:
     :param default_branch: the name of the default branch, or ``None`` for an
         empty repository
     :param archived: whether the repository is read-only
+    :param size: the bytes which the host says the repository uses, or
+        ``None`` when it does not say; an estimate of what a copy needs
     """
 
     ref: RepositoryRef
@@ -24,3 +26,4 @@ class RepositoryInfo:
     private: bool = True
     default_branch: str | None = None
     archived: bool = False
+    size: int | None = None

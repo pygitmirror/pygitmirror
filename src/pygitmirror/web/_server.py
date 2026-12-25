@@ -1,6 +1,10 @@
 """Serving the web application over HTTP."""
 
 import logging
+import signal
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from pygitmirror.web import _security
@@ -12,6 +16,8 @@ _logger = logging.getLogger(__name__)
 #: The port of the page. An unusual one, so that it does not take a port
 #: which a development server on the same machine expects to be free.
 DEFAULT_PORT = 47417
+#: The seconds which a client has to send a request.
+TIMEOUT = 30.0
 
 
 def _handler(app: WebApp) -> type[BaseHTTPRequestHandler]:
@@ -21,8 +27,14 @@ def _handler(app: WebApp) -> type[BaseHTTPRequestHandler]:
         server_version = "git-mirror"
         sys_version = ""
         protocol_version = "HTTP/1.1"
+        # The seconds to wait for a client, which would hold a thread forever.
+        timeout = TIMEOUT
 
         def _answer(self) -> None:
+            if "Transfer-Encoding" in self.headers:
+                # Its body would be read as the next request.
+                self.send_error(411)
+                return
             try:
                 length = int(self.headers.get("Content-Length") or 0)
             except ValueError:
@@ -51,6 +63,34 @@ def _handler(app: WebApp) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
+def _interrupt(number: int, frame: object) -> None:
+    """End the program as Ctrl+C does."""
+    raise KeyboardInterrupt
+
+
+@contextmanager
+def _ended_cleanly() -> Iterator[None]:
+    """Let a request to end the program, or a closed terminal, stop a running job.
+
+    Without it git would go on after the program and its lock are gone.
+    """
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    names = [name for name in ("SIGTERM", "SIGHUP") if hasattr(signal, name)]
+    # One which is ignored, as nohup does, stays ignored.
+    numbers = [
+        n for n in (getattr(signal, x) for x in names) if signal.getsignal(n) is signal.SIG_DFL
+    ]
+    for number in numbers:
+        signal.signal(number, _interrupt)
+    try:
+        yield
+    finally:
+        for number in numbers:
+            signal.signal(number, signal.SIG_DFL)
+
+
 def make_server(
     app: WebApp, host: str = "127.0.0.1", port: int = DEFAULT_PORT
 ) -> ThreadingHTTPServer:
@@ -68,7 +108,7 @@ def make_server(
 
 
 def serve(app: WebApp, host: str = "127.0.0.1", port: int = DEFAULT_PORT) -> None:
-    """Run the application until it is interrupted.
+    """Run the application until it is interrupted or asked to end.
 
     The link to the page, with the access key, is logged once.
 
@@ -81,9 +121,11 @@ def serve(app: WebApp, host: str = "127.0.0.1", port: int = DEFAULT_PORT) -> Non
     _logger.warning(
         "git-mirror is running. Open http://%s:%d/?key=%s", shown, server.server_port, app.key
     )
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+    with _ended_cleanly():
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
+            app.close()

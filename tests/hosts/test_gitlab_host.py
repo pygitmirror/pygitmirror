@@ -58,8 +58,11 @@ def test_list_of_a_group_and_of_a_user() -> None:
     group = FakeTransport({("GET", f"{API}/groups/group%2Fsub/projects?{query}"): [DATA]})
     assert _host(group).list_repositories("group/sub") == [INFO]
     data = {**DATA, "path_with_namespace": "me/name"}
-    user = FakeTransport({("GET", f"{API}/users/me/projects?per_page=100"): [data]})
-    assert [info.ref.path for info in _host(user).list_repositories("me")] == ["me/name"]
+    sized = {**data, "statistics": {"repository_size": 3000, "storage_size": 9000}}
+    url = f"{API}/users/me/projects?per_page=100&statistics=true"
+    user = FakeTransport({("GET", url): [data, sized]})
+    listed = [(info.ref.path, info.size) for info in _host(user).list_repositories("me")]
+    assert listed == [("me/name", None), ("me/name", 3000)]
 
 
 def test_changes() -> None:

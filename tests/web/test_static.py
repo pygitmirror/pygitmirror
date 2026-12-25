@@ -56,5 +56,26 @@ def test_modules_import_files_which_exist() -> None:
                 assert imported in FILES, (name, imported)
 
 
+def test_the_remembered_fields_are_listed_and_none_is_a_token() -> None:
+    # git may write the line ends of Windows when it checks the files out.
+    text = FILES["servers.js"][0].decode().replace("\r\n", "\n")
+    assert not re.search("token|FormData|type=.password", text, re.IGNORECASE)
+    listed = re.findall(r'^  "?([a-z-]+)"?: (?:\(\) => true|isPlainAddress|isOwner),$', text, re.M)
+    roles = ("source", "destination")
+    hosts = {f"{role}-{part}" for role in roles for part in ("provider", "url", "git-url")}
+    assert set(listed) == hosts | {"owner", "destination-owner"}
+
+
+def test_the_token_field_has_no_name_to_store_it_under() -> None:
+    text = FILES["hosts.js"][0].decode()
+    assert 'const token = el("input", { type: "password", autocomplete: "new-password" });' in text
+
+
+def test_only_the_theme_and_the_servers_are_stored() -> None:
+    using = {name for name, (content, _) in FILES.items() if b"localStorage" in content}
+    assert using == {"theme.js", "servers.js"}
+    assert not any(b"sessionStorage" in content for content, _ in FILES.values())
+
+
 def test_the_font_license_is_shipped() -> None:
     assert b"SIL Open Font License" in FILES["OFL.txt"][0]

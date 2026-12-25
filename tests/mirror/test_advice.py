@@ -2,6 +2,7 @@ import pytest
 
 from pygitmirror import (
     ApiError,
+    ArchiveError,
     DivergedError,
     GitError,
     MirrorResult,
@@ -30,6 +31,25 @@ SAID = [
         "remote: error: refusing to delete the current branch: refs/heads/master\n"
         " ! [remote rejected] master (deletion of the current branch prohibited)",
         "does not delete its default branch",
+    ),
+    (
+        "No ED25519 host key is known for git.example.com and you have requested strict "
+        "checking.\nHost key verification failed.\nfatal: Could not read from remote "
+        "repository.\n\nPlease make sure you have the correct access rights\nand the "
+        "repository exists.",
+        "not in the known hosts",
+    ),
+    (
+        "@    WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!     @\n"
+        "Host key for git.example.com has changed and you have requested strict checking.\n"
+        "Host key verification failed.",
+        "is not the one in the known hosts",
+    ),
+    (
+        'Load key "/ssh/id_ed25519": Permission denied\n'
+        "git@git.example.com: Permission denied (publickey,password,keyboard-interactive).\n"
+        "fatal: Could not read from remote repository.",
+        "did not accept a key",
     ),
     ("error: unable to write file: No space left on device", "disk of the local copies is full"),
     ("remote: error: File big.bin is 150 MB; this exceeds the file size limit of 100 MB", "size"),
@@ -106,6 +126,15 @@ def test_a_403_is_not_always_a_missing_permission() -> None:
     assert limited is not None and "Wait a while" in limited
     sso = advise(ApiError("GET x answered 403: Resource protected by SAML enforcement", 403))
     assert sso is not None and "single sign-on" in sso
+
+
+@pytest.mark.parametrize("status", [403, 404])
+def test_a_refusal_to_archive_is_about_the_source(status: int) -> None:
+    advice = advise(ArchiveError(f"PATCH http://x answered {status}", status))
+    assert advice is not None and "may not archive the source" in advice
+    assert "create" not in advice
+    limited = advise(ArchiveError("PATCH x answered 403: API rate limit exceeded", 403))
+    assert limited is not None and "Wait a while" in limited
 
 
 def test_errors_which_explain_themselves_get_no_advice() -> None:

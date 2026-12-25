@@ -75,10 +75,10 @@ dev = [
 
 # The documentation is built with one Python version, on Read the Docs and
 # in CI. Saying so keeps the lock file from holding older, vulnerable
-# versions of what the theme depends on for the sake of Python 3.11.
+# versions of what the theme depends on for the sake of Python 3.11 or 3.12.
 [tool.uv.dependency-groups]
-docs = { requires-python = ">=3.12" }
-dev = { requires-python = ">=3.12" }
+docs = { requires-python = ">=3.13" }
+dev = { requires-python = ">=3.13" }
 
 
 # The version is the git tag of the release, for example v0.2.0 gives 0.2.0.
@@ -88,10 +88,14 @@ source = "vcs"
 
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/tests", "/README.md", "/LICENSE"]
+# They test the scripts in .github, which are not included.
+exclude = ["/tests/workflows"]
 
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The scripts of the workflows are not part of the package.
+pythonpath = [".github/scripts"]
 
 
 [tool.coverage.run]

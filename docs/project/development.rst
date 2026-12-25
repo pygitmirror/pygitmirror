@@ -20,7 +20,7 @@ tests.
 
 ``make install`` creates a virtual environment in ``.venv`` with the package
 and all development tools, exactly as pinned in ``uv.lock``. The tools
-which build the documentation need Python 3.12 or newer; the package and
+which build the documentation need Python 3.13 or newer; the package and
 its tests run on 3.11 as well.
 
 Make targets
@@ -78,12 +78,19 @@ Run ``make`` without arguments to list the targets.
      - from a Gitea to a Forgejo server, and back
    * - ``make check-gogs``
      - from a Gogs to a Gitea server, and back
+   * - ``make check-gitlab``
+     - between the groups of a real GitLab server, and to Gitea and back;
+       takes some minutes and 4 GB of memory
    * - ``make docker-build``
      - build the image of the page for this machine
    * - ``make docker-check``
-     - check that the built image starts and is locked down
+     - check that the built image starts, is locked down, and copies over
+       SSH from a server in a second container
    * - ``make docker-publish``
      - build the image for both architectures and push it
+   * - ``make report-daily-run``
+     - open, update or close the issue of a daily run; only the workflow
+       ``Report daily runs`` calls it, since it writes to GitHub
    * - ``make clean``
      - remove build, test and cache artifacts
 
@@ -100,7 +107,7 @@ Layout
        cli/        the git-mirror command
        web/        the page: its server, its jobs, and static/ with its files
        errors.py   the exceptions
-   tests/          the same layout, and helpers.py
+   tests/          the same layout, helpers.py, and workflows/ for the scripts of CI
    docs/           this documentation; scripts/ draws its diagrams
 
 :doc:`design` explains how the parts work together and how to add a host,
@@ -143,7 +150,8 @@ The tests need no network and no account.
   next to it start two servers in containers and run clone, sync and
   migrate between them with tokens. ``.github/scripts/check_gitea.py``
   takes any pair of ``gitea``, ``forgejo`` and ``gogs``. It needs Docker
-  and is not part of ``make check``.
+  and is not part of ``make check``. ``make check-gitlab`` does the same
+  with GitLab, in ``.github/scripts/check_gitlab.py``.
 
 A change to a host should be tried against the real service as well; say
 in the pull request what was tried, and record it in :doc:`host-notes`.
@@ -191,8 +199,14 @@ Continuous integration
    * - ``Docker``
      - builds the image and checks that it runs, copies between real
        Gitea, Forgejo and Gogs servers, and pushes the image at a release
+   * - ``GitLab``
+     - copies between the groups of a real GitLab server, and to Gitea and
+       back, every week and when started by hand
    * - ``Publish``
      - uploads a release to PyPI
+   * - ``Report daily runs``
+     - opens an issue when a daily run of another workflow fails, and
+       closes it when a later one passes; see :doc:`maintenance`
 
 The workflows call make targets only, so that what CI runs can be run
 locally in the same way.

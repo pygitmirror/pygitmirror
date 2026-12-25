@@ -11,6 +11,7 @@ from pygitmirror.hosts.gitlab_host import GitLabHost
 from pygitmirror.hosts.gogs_host import GogsHost
 from pygitmirror.hosts.host import Host
 from pygitmirror.hosts.plain_host import PlainHost
+from pygitmirror.hosts.rate_limit_policy import RateLimitPolicy
 from pygitmirror.hosts.repository_info import RepositoryInfo
 
 __all__ = [
@@ -25,6 +26,7 @@ __all__ = [
     "GogsHost",
     "Host",
     "PlainHost",
+    "RateLimitPolicy",
     "RepositoryInfo",
     "make_host",
 ]

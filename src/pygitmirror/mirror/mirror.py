@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from pygitmirror.errors import GitMirrorError
-from pygitmirror.git import Git, LocalMirror
+from pygitmirror.git import Git, LocalMirror, MirrorLock
 from pygitmirror.hosts import Host
 from pygitmirror.mirror._transfer import Endpoint, transfer
 from pygitmirror.mirror.mirror_result import MirrorResult
@@ -32,7 +32,9 @@ class Mirror:
     another one.
 
     An object holds no state between calls and changes nothing outside
-    ``workdir``, so one process may use several at once.
+    ``workdir``, so one process may use several at once. Only one operation
+    at a time uses a local mirror; another one on it fails with
+    :class:`~pygitmirror.errors.MirrorInUseError`.
 
     :param source: the host to read from
     :param destination: the host to write to
@@ -73,9 +75,11 @@ class Mirror:
 
         :param owner: the user, organization, workspace or group
         :returns: its repositories, sorted by name
+        :raises ConfigError: if the owner is not a valid name
         :raises UnsupportedError: if the source has no API
         :raises ApiError: if the request fails
         """
+        RepositoryRef.check_owner(owner)
         return sorted(
             (info.ref for info in self._source.list_repositories(owner)), key=lambda ref: ref.path
         )
@@ -86,9 +90,13 @@ class Mirror:
         The next operation on the repository downloads all of it again.
 
         :param repository: the repository at the source
+        :raises MirrorInUseError: if an operation is using it
         """
         if self._workdir is not None:
-            self._mirror_of(_ref(repository)).delete()
+            mirror = self._mirror_of(_ref(repository))
+            if mirror.is_mirror(mirror.path):
+                with MirrorLock(self._workdir, mirror.path):
+                    mirror.delete()
 
     def clone(
         self,
@@ -207,9 +215,11 @@ class Mirror:
 
     @contextmanager
     def _local_mirror(self, repository: RepositoryRef) -> Iterator[LocalMirror]:
-        """Give the local mirror of a repository, temporary without a work folder."""
+        """Give the local mirror of a repository, locked, or a temporary one."""
         if self._workdir is not None:
-            yield self._mirror_of(repository)
+            mirror = self._mirror_of(repository)
+            with MirrorLock(self._workdir, mirror.path):
+                yield mirror
             return
         with tempfile.TemporaryDirectory(
             prefix="git-mirror-", ignore_cleanup_errors=True

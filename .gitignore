@@ -170,3 +170,6 @@ docs/reference/api/
 
 # Local mirrors made while trying the tool
 /mirrors/
+
+# The key and the known hosts for the image, which compose.yaml mounts
+/ssh/

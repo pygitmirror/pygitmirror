@@ -1,0 +1,45 @@
+name: Report daily runs
+
+# Opens an issue when a daily run fails, and closes it when a later one
+# passes. It starts after the run has ended, with the files of master, so
+# the workflows it watches need no permission to write issues.
+on:
+  workflow_run:
+    # Every workflow which has a schedule; a test compares the two.
+    workflows: [CodeQL, GitLab, Tests, Tests on macOS]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  report-daily-run:
+    name: Open, update or close the issue of the workflow
+    if: github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # One report at a time for each workflow, so that two runs which end
+    # together do not open two issues.
+    concurrency:
+      group: report-daily-run-${{ github.event.workflow_run.workflow_id }}
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+      actions: read # required to read the run and its jobs
+      issues: write # required to open, comment on and close the issue
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Report the result of the run
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: make report-daily-run

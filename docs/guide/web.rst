@@ -55,48 +55,7 @@ restarted, which makes a new key.
 Set the environment variable ``GIT_MIRROR_KEY`` to choose the key yourself,
 so that the link stays the same from one start to the next.
 
-Running it with Docker
-----------------------
-
-.. code-block:: bash
-
-   docker run -d --name git-mirror \
-       -p 127.0.0.1:47417:47417 \
-       -v git-mirror-data:/data \
-       --add-host host.docker.internal:host-gateway \
-       ghcr.io/pygitmirror/pygitmirror
-
-   docker logs git-mirror    # shows the link to open
-
-Each part matters:
-
-``-p 127.0.0.1:47417:47417``
-   Publishes the page to this machine only. Without ``127.0.0.1`` everyone
-   on your network can reach the port.
-
-``-v git-mirror-data:/data``
-   Keeps the local copies in a volume. Without it they are in the
-   container and are lost when it is removed, and every sync downloads
-   everything again. See `Disk space`_ for how large it must be.
-
-``--add-host host.docker.internal:host-gateway``
-   Lets the container reach servers which run on your machine. Inside a
-   container ``localhost`` is the container itself: a server at
-   ``http://localhost:3000`` is entered in the page as
-   ``http://host.docker.internal:3000``. A server in another container is
-   reached by its name when both are on the same Docker network.
-
-The repository has a ``compose.yaml`` which does the same and also makes
-the file system of the container read-only and drops its privileges:
-
-.. code-block:: bash
-
-   docker compose up -d && docker compose logs git-mirror
-
-The image holds Alpine Linux, Python, git, the SSH client and the package.
-It runs as a user which is not root. Use HTTP or HTTPS addresses with
-tokens in the image; git over SSH needs a key and the known hosts inside
-the container, which has not been set up or tried yet.
+To run it in a container, see :doc:`web-docker`.
 
 Disk space
 ----------
@@ -125,7 +84,21 @@ can copy is limited by the free space of that folder or volume**.
 A local copy is about as large as the repository is on its server: the
 history, compressed, without checked-out files. The page shows how much the
 copies use and how much is free, and warns when less than 1 GB is free.
+
+After "List repositories" the page also shows the size of the chosen
+repositories, as the source reports it, and warns when they need more than
+is free. What a local copy holds already is subtracted. The warning does not
+stop you: the size is an estimate, and on Gitea and Forgejo it includes Git
+LFS files, which are not copied. A repository whose size is not known is
+named as such and not counted: one you typed without listing, or one of a
+GitLab group, whose list has no sizes.
+
 "Delete the local copies" frees the space; nothing but speed is lost.
+
+The command and several pages can share the folder. A copy which one of
+them is using is locked: the others report the repository as in use, and
+"Delete the local copies" keeps it. The locks are empty files in the folder
+``.locks``.
 
 A copy which ran out of space fails with the message of git, and leaves
 both servers as they were. Free some space and run it again.
@@ -135,6 +108,8 @@ Using it
 
 1. **Servers.** Choose the kind of each server and enter its address and
    an access token; :doc:`hosts` says what a token must be allowed to do.
+   At the next visit the servers are filled in again, the tokens are not; see
+   `What the browser remembers`_.
 2. **Repositories.** Enter the owner at the source. "List repositories"
    fills in every repository of the owner; remove the lines you do not
    want, or type the names. Enter another owner for the destination when
@@ -168,7 +143,17 @@ Using it
    and deleted, without changing anything. **Run** does it.
 
 Results appear per repository as they finish. A repository which fails does
-not stop the others. One job runs at a time.
+not stop the others. One job runs at a time. While a large repository is
+copied, its row shows what git is doing and how far it is, such as
+"receiving objects 45%" for the download and "writing objects 45%" for the
+upload.
+
+**Stop** ends a running job. The repository in work and those after it are
+shown as stopped, and what was copied before stays. A sync which is stopped
+may have written some branches of the repository in work already; run the
+job again to complete it. Ending the server stops its job as well.
+A request to the API of a server which is under way is finished first; one
+which waits because the server limits requests is not sent any more.
 
 .. image:: /_static/page-results-light.png
    :class: only-light
@@ -179,6 +164,20 @@ not stop the others. One job runs at a time.
    :class: only-dark
    :width: 100%
    :alt: The results of a preview: how many branches and tags would be created, updated and deleted, and one row per repository
+
+What the browser remembers
+--------------------------
+
+The page keeps the kind, the address and the address for git of both
+servers, and the two owners, in the storage of your browser. **A token is
+never kept**: enter it again at each visit. An address with a user name or
+password in it, such as ``https://user:token@host``, is not kept either;
+the user name of an SSH address, as in ``ssh://git@host``, is fine.
+
+"Forget the servers", below the two forms, deletes what is kept and empties
+the forms. The browser keeps the servers separately for each address of the
+page: with another ``--port``, or with ``localhost`` instead of
+``127.0.0.1``, the forms start empty.
 
 When something fails
 --------------------
@@ -201,6 +200,11 @@ git or the server said behind "What the server said".
    * - The token is not allowed to do this
      - give it read access to the source and write access to the
        destination; :doc:`hosts` lists what each host calls that
+   * - The SSH server is not in the known hosts, or its key is another one
+     - compare the key with what the server publishes, then add it to
+       ``known_hosts``
+   * - The SSH server did not accept a key
+     - add the public key to your account there; with Docker, see :doc:`web-docker`
    * - The owner does not exist
      - create the user, organization or group at the destination; owners
        are not created
@@ -215,6 +219,9 @@ git or the server said behind "What the server said".
        overwrite them, or keep them and do not copy this repository
    * - The disk of the local copies is full
      - delete the local copies or free some space; see `Disk space`_
+   * - Another git-mirror is copying this repository
+     - it uses the same folder of local copies; wait until it is
+       finished, then run it again
    * - The server cannot be reached
      - check the address; inside a container a server on your machine is
        ``host.docker.internal``
@@ -228,7 +235,8 @@ What it protects, and what it does not
 
 Tokens are typed into the page, sent to the program on your machine, used
 for the two servers, and forgotten when the job ends. They are not written
-to disk, not logged, and not kept by the browser.
+to disk, not logged, and not kept by the browser, which remembers only the
+servers and the owners.
 
 The page is not built to be put on the internet or shared between people:
 it has one key and no accounts, and it is served over plain HTTP. Keep it

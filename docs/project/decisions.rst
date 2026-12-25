@@ -126,6 +126,18 @@ The command line
    needed to push, and checking out is the slowest part for a large
    repository. The old folders are not used anymore and can be deleted.
 
+**A local mirror in use fails the second operation, at once.**
+   The other operation can take hours, and a wait looks like a program
+   which hangs. A failure says why, lets the other repositories of the run
+   go on, and is safe to repeat. The lock is one of the operating system
+   on an open file, not a file whose existence is the lock, which a
+   process that dies would leave behind.
+
+**The lock files are in** ``<workdir>/.locks`` **and are never deleted.**
+   Inside the mirror, a lock would be deleted together with it, which
+   Windows refuses while it is open. Deleting a lock file next to the
+   mirror lets one process lock the old file and another a new one.
+
 The page
 --------
 
@@ -146,8 +158,9 @@ The page
    key keeps them out without making the user choose a password.
 
 **One job at a time.**
-   Two jobs could fetch into the same local mirror at once. Until the
-   mirror has a lock, the page refuses a second job.
+   The page shows the results of one job. The lock on a local mirror keeps
+   other processes apart; it is not a reason to run two jobs in one page,
+   where the second would fail at each repository they share.
 
 **The page offers a host only once it is verified.**
    The library has classes for five services, tested against stand-ins.
@@ -170,6 +183,18 @@ The page
 **The image is bare Alpine plus three packages.**
    Python, git and the SSH client are all it needs. An official Python
    image would bring pip and a second copy of what Alpine has.
+
+**The image takes its SSH key from a folder mounted at** ``/ssh``.
+   The settings are a file of ``ssh`` in the image, so they apply to the
+   image only. The user gives the key to user 10001 with one ``chown`` in a
+   container, which needs no root on the machine and also fits a Docker
+   which maps user numbers. The alternatives were tried: ``ssh`` does not
+   run as a user without an entry in ``/etc/passwd``, which rules out
+   ``--user``; ``ssh-agent`` answers its own user and root only, which rules
+   out forwarding its socket; and a key which everyone can read works as
+   long as another user owns it, but is not something to recommend. An
+   entry point which starts as root to copy the key would give up a
+   container without root.
 
 **The page keeps its local copies in the cache folder of the user.**
    The command uses the current folder, as it always did. A page is

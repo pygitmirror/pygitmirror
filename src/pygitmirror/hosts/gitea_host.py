@@ -19,7 +19,9 @@ class GiteaHost(GitHubStyleHost):
 
     There is no public server to default to: the URL is required. The token
     needs the ``repository`` scope with write access, and the
-    ``organization`` and ``user`` scopes with read access.
+    ``organization`` and ``user`` scopes with read access. Creating a
+    repository needs write access to ``organization``, and for one of the
+    account itself to ``user`` as well.
     """
 
     provider: ClassVar[str] = "gitea"

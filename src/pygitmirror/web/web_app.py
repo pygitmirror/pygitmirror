@@ -6,11 +6,12 @@ from pathlib import Path
 from typing import Any
 
 from pygitmirror import __version__
-from pygitmirror.errors import GitMirrorError
-from pygitmirror.git import Git
-from pygitmirror.hosts import PROVIDERS
+from pygitmirror.errors import GitMirrorError, MirrorInUseError, StoppedError
+from pygitmirror.git import Git, Watch
+from pygitmirror.hosts import PROVIDERS, RateLimitPolicy
 from pygitmirror.mirror import Mirror, MirrorResult, Operation
 from pygitmirror.mirror._advice import advise
+from pygitmirror.repository_ref import RepositoryRef
 from pygitmirror.web import _forms, _security, _storage
 from pygitmirror.web._static import static
 from pygitmirror.web.job_registry import JobRegistry
@@ -25,7 +26,12 @@ _LOCAL = ("localhost", "127.0.0.1", "[::1]")
 def _forgetting(mirror: Mirror, results: Iterator[MirrorResult]) -> Iterator[MirrorResult]:
     """Pass results on, deleting the local mirror of each repository once it is done."""
     for result in results:
-        mirror.forget(result.source)
+        # A copy which this job did not use is not its to delete.
+        if not isinstance(result.error, StoppedError | MirrorInUseError):
+            try:
+                mirror.forget(result.source)
+            except GitMirrorError as error:
+                _logger.info("keeping a local copy: %s", error)
         yield result
 
 
@@ -72,7 +78,13 @@ class WebApp:
             response = Response.json({"error": advice or str(error), "details": str(error)}, 400)
         except ValueError as error:
             response = Response.error(400, str(error))
+        except RecursionError:
+            response = Response.error(400, "the body is nested too deeply")
         return _security.harden(response)
+
+    def close(self) -> None:
+        """Stop a running job, so that no git command outlives the application."""
+        self._jobs.close()
 
     def _route(self, request: Request) -> Response:
         """Check a request and pass it to its route."""
@@ -89,7 +101,7 @@ class WebApp:
             return self._page(request)
         if not path.startswith("/api/"):
             return Response.error(404, "not found")
-        if not _security.same_key(request.cookie(_security.COOKIE), self.key):
+        if not _security.same_key(request.cookie(_security.cookie_name(request)), self.key):
             return Response.error(401, "open the link which the server printed when it started")
         if request.method == "GET":
             return self._get(path)
@@ -103,9 +115,9 @@ class WebApp:
         """Serve the page, or exchange the access key for a cookie."""
         if _security.same_key(request.query("key"), self.key):
             # Redirect, so that the key does not stay in the address bar.
-            headers = {"Location": "/", "Set-Cookie": _security.key_cookie(self.key)}
+            headers = {"Location": "/", "Set-Cookie": _security.key_cookie(request, self.key)}
             return Response(303, headers={**headers, "Cache-Control": "no-store"})
-        if not _security.same_key(request.cookie(_security.COOKIE), self.key):
+        if not _security.same_key(request.cookie(_security.cookie_name(request)), self.key):
             locked = static("locked.html")
             if locked is None:
                 return Response.error(401, "locked")
@@ -139,6 +151,7 @@ class WebApp:
         if path == "/api/repositories":
             host = _forms.host(data.get("host"), "source")
             owner = _forms.text(data, "owner", required=True) or ""
+            RepositoryRef.check_owner(owner)
             listed = sorted(host.list_repositories(owner), key=lambda info: info.ref.path)
             return Response.json(
                 {
@@ -148,6 +161,7 @@ class WebApp:
                             "private": info.private,
                             "archived": info.archived,
                             "default_branch": info.default_branch,
+                            "size": info.size,
                         }
                         for info in listed
                     ]
@@ -155,10 +169,16 @@ class WebApp:
             )
         if path == "/api/jobs":
             return self._start(data)
+        if path.startswith("/api/jobs/") and path.endswith("/stop"):
+            job = self._jobs.get(path.removeprefix("/api/jobs/").removesuffix("/stop"))
+            if job is None:
+                return Response.error(404, "not found")
+            job.stop()
+            return Response.json(job.to_dict(), 202)
         if path == "/api/storage/clear":
             if self._jobs.busy:
                 return Response.error(409, "a job is running; wait until it is finished")
-            return Response.json({"deleted": _storage.clear(self._workdir)})
+            return Response.json(_storage.clear(self._workdir))
         return Response.error(404, "not found")
 
     def _start(self, data: dict[str, Any]) -> Response:
@@ -167,12 +187,17 @@ class WebApp:
         repositories = _forms.repositories(data)
         owner = repositories[0].owner
         to = _forms.text(data, "destination_owner") or owner
+        watch = Watch()
+        source = _forms.host(data.get("source"), "source")
+        destination = _forms.host(data.get("destination"), "destination")
+        for host in (source, destination):
+            host.limit_waits(RateLimitPolicy(sleep=watch.sleep))
         mirror = Mirror(
-            _forms.host(data.get("source"), "source"),
-            _forms.host(data.get("destination"), "destination"),
+            source,
+            destination,
             workdir=self._workdir,
             owners={owner: to},
-            git=self._git,
+            git=self._git.watched(watch),
         )
         mirror.destination_of(repositories[0])  # checks the owner at the destination
         results = mirror.run(
@@ -184,7 +209,7 @@ class WebApp:
         )
         if not _forms.flag(data, "keep_copies"):
             results = _forgetting(mirror, results)
-        job = self._jobs.start(repositories, results)
+        job = self._jobs.start(repositories, results, watch)
         if job is None:
             return Response.error(409, "another job is still running")
         _logger.info("job %s: %s of %d repositories", job.identifier, operation, len(repositories))

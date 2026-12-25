@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from pathlib import Path
 
+from pygitmirror.errors import ConfigError
 from pygitmirror.git._remote import MIRRORED, parse_refs
 from pygitmirror.git._remove import remove_tree
 from pygitmirror.git.git import Git
@@ -62,13 +63,19 @@ class LocalMirror:
         :param url: the URL of the repository to copy
         :param config: the configuration which authenticates
         :raises GitError: if the repository cannot be read
+        :raises ConfigError: if the folder cannot be created
         """
         if not self.is_mirror(self._path):
-            self._path.mkdir(parents=True, exist_ok=True)
+            try:
+                self._path.mkdir(parents=True, exist_ok=True)
+            except OSError as error:
+                raise ConfigError(f"cannot create the local copy {self._path}: {error}") from error
             self._git.run("init", "--quiet", "--bare", str(self._path))
         refspecs = [f"+{refspec}" for refspec in _REFSPECS]
+        # A quiet fetch leaves out the progress of the download, even if asked.
+        shown = "--progress" if self._git.watching else "--quiet"
         self._git.run(
-            "fetch", "--quiet", "--prune", "--no-tags", url, *refspecs,
+            "fetch", shown, "--prune", "--no-tags", url, *refspecs,
             cwd=self._path, config={**_WAIT_FOR_MAINTENANCE, **(config or {})},
         )  # fmt: skip
 
@@ -110,5 +117,7 @@ class LocalMirror:
         :raises GitError: if the server refuses the push
         """
         refspecs = [f"+{refspec}" if force else refspec for refspec in _REFSPECS]
-        options = ["--prune"] if prune else []
+        options = ["--progress"] if self._git.watching else []
+        if prune:
+            options.append("--prune")
         self._git.run("push", "--quiet", *options, url, *refspecs, cwd=self._path, config=config)

@@ -191,6 +191,12 @@ group.
 **Field.** A label above an input. Inputs are mono 1.4rem on ``--bg`` with
 a hairline border and radius 10px.
 
+**Remembered servers.** Below the two forms of the servers, a small button
+"Forget the servers" with a hint beside it which says what the browser
+keeps. The button is disabled while nothing is kept, and the line is hidden
+when the browser has no storage. A new field is remembered only when it is
+added to the list in ``servers.js``; never one which can hold a secret.
+
 **Choice.** A card which is a radio button: a 3px bar on its left edge in
 its categorical color, a name in mono, one sentence. The chosen one has a
 border in that color.
@@ -202,8 +208,9 @@ caption. Used in a row which summarizes a job.
 right, and a sentence below.
 
 **Pill.** A small outlined label with a dot, for the state of a row:
-neutral while waiting, green when done, amber for "would change", red for
-failed. The dot of a waiting row pulses.
+neutral while waiting or stopped, green when done, amber for "would change", red for
+failed. The dot of a waiting row pulses. The row
+in work names the step of git and its percentage in place of "waiting".
 
 **Meter.** A bar 10px high with radius 2px on ``--surface-2``, filled in
 amber, in red when space is low.
@@ -228,6 +235,6 @@ Words
 -----
 
 Sentence case. A button says what it does: "List repositories", "Preview",
-"Run". The operations are described in the words of the table in
+"Run", "Stop". The operations are described in the words of the table in
 :doc:`/guide/operations`. An error says what happened and, where there is
 one, what to do.

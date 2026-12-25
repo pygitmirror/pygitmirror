@@ -6,7 +6,8 @@ import secrets
 from pygitmirror.web.request import Request
 from pygitmirror.web.response import Response
 
-#: The cookie which holds the access key after the first visit.
+#: The cookie which holds the access key after the first visit; its name ends
+#: with the port, if the address has one.
 COOKIE = "git_mirror_key"
 #: The header which a page of another site cannot send without asking first.
 MARKER = "x-git-mirror"
@@ -78,13 +79,28 @@ def cross_site(request: Request) -> bool:
     return origin is not None and origin.split("://", 1)[-1] != host
 
 
-def key_cookie(key: str) -> str:
+def cookie_name(request: Request) -> str:
+    """Return the name of the cookie for the address of a request.
+
+    A browser does not keep the cookies of two ports apart, so two pages on
+    one machine would overwrite the key of each other.
+
+    :param request: the request
+    :returns: the name, with the port of the ``Host`` header if it has one
+    """
+    host = request.headers.get("host", "")
+    port = host.rsplit(":", 1)[1] if ":" in host and not host.endswith("]") else ""
+    return f"{COOKIE}_{port}" if port.isascii() and port.isdigit() else COOKIE
+
+
+def key_cookie(request: Request, key: str) -> str:
     """Return the ``Set-Cookie`` header which stores the access key.
 
+    :param request: the request which presented the key
     :param key: the access key
     :returns: a cookie which scripts cannot read and other sites cannot send
     """
-    return f"{COOKIE}={key}; Path=/; HttpOnly; SameSite=Strict"
+    return f"{cookie_name(request)}={key}; Path=/; HttpOnly; SameSite=Strict"
 
 
 def harden(response: Response) -> Response:

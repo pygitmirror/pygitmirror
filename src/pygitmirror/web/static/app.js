@@ -5,12 +5,15 @@ import { createFlow } from "./backdrop.js";
 import { byId, bytes, say } from "./dom.js";
 import { buildHost } from "./hosts.js";
 import { renderJob } from "./results.js";
+import { rememberServers } from "./servers.js";
+import { initSpace, setSizes, setStorage } from "./space.js";
 import { initTheme } from "./theme.js";
 
 const POLL = 700;
 let readSource = () => ({});
 let readDestination = () => ({});
 let flow = { setRunning() {} };
+let running = null;
 
 const operation = () => document.querySelector('input[name="operation"]:checked').value;
 const names = () =>
@@ -35,6 +38,7 @@ function setBusy(busy, name = "idle") {
 async function showStorage() {
   try {
     const storage = await api.storage();
+    setStorage(storage);
     const total = Math.max(1, storage.total);
     byId("storage-path").textContent = storage.path;
     byId("storage-used").style.width = `${Math.min(100, (100 * (total - storage.free)) / total)}%`;
@@ -54,8 +58,10 @@ async function listRepositories() {
   const status = byId("list-status");
   say(status, "Listing…");
   try {
-    const answer = await api.repositories(readSource(), byId("owner").value.trim());
+    const owner = byId("owner").value.trim();
+    const answer = await api.repositories(readSource(), owner);
     byId("names").value = answer.repositories.map((item) => item.name).join("\n");
+    setSizes(owner, answer.repositories);
     const archived = answer.repositories.filter((item) => item.archived).length;
     say(
       status,
@@ -65,6 +71,24 @@ async function listRepositories() {
   } catch (error) {
     say(status, error.message, "error");
   }
+}
+
+async function stop() {
+  if (running === null) return;
+  byId("stop").disabled = true;
+  try {
+    await api.stop(running);
+  } catch (error) {
+    byId("stop").disabled = false;
+    say(byId("stop-status"), error.message, "error");
+  }
+}
+
+function showStop(id) {
+  running = id;
+  byId("stop-job").hidden = id === null;
+  byId("stop").disabled = false;
+  say(byId("stop-status"), "");
 }
 
 async function follow(id, dryRun) {
@@ -98,10 +122,12 @@ async function start(dryRun) {
       dry_run: dryRun,
     });
     byId("results").scrollIntoView({ behavior: "smooth", block: "start" });
+    showStop(id);
     await follow(id, dryRun);
   } catch (error) {
     say(status, error.message, "error");
   } finally {
+    showStop(null);
     setBusy(false);
     showStorage();
   }
@@ -110,7 +136,8 @@ async function start(dryRun) {
 async function clearCopies() {
   if (!confirm("Delete all local copies? The next sync downloads every repository again.")) return;
   try {
-    await api.clearStorage();
+    const { in_use: inUse } = await api.clearStorage();
+    if (inUse) say(byId("run-status"), `Local copies in use by another git-mirror were kept: ${inUse}.`);
   } catch (error) {
     say(byId("run-status"), error.message, "error");
   }
@@ -120,6 +147,7 @@ async function clearCopies() {
 async function init() {
   initTheme();
   flow = createFlow(byId("flow"));
+  initSpace(() => names().map((name) => `${byId("owner").value.trim()}/${name}`));
   showOptions();
   for (const input of document.querySelectorAll('input[name="operation"]')) {
     input.addEventListener("change", showOptions);
@@ -127,6 +155,7 @@ async function init() {
   byId("list").addEventListener("click", listRepositories);
   byId("preview").addEventListener("click", () => start(true));
   byId("run").addEventListener("click", () => start(false));
+  byId("stop").addEventListener("click", stop);
   byId("clear-copies").addEventListener("click", clearCopies);
   try {
     const session = await api.session();
@@ -134,6 +163,7 @@ async function init() {
     byId("version").textContent = `v${session.version.split("+")[0]}`;
     readSource = buildHost(document.querySelector('[data-role="source"]'), session.providers);
     readDestination = buildHost(document.querySelector('[data-role="destination"]'), session.providers);
+    rememberServers();
   } catch (error) {
     say(byId("run-status"), error.message, "error");
   }

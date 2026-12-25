@@ -17,15 +17,18 @@ from importlib.metadata import PackageNotFoundError, version
 
 from pygitmirror.errors import (
     ApiError,
+    ArchiveError,
     ConfigError,
     DivergedError,
     EmptySourceError,
     GitError,
     GitMirrorError,
+    MirrorInUseError,
+    StoppedError,
     UnsupportedError,
     VerificationError,
 )
-from pygitmirror.git import Git, LocalMirror
+from pygitmirror.git import Git, LocalMirror, Watch
 from pygitmirror.hosts import (
     PROVIDERS,
     BitbucketHost,
@@ -49,6 +52,7 @@ except PackageNotFoundError:  # pragma: no cover - a source tree which is not in
 __all__ = [
     "PROVIDERS",
     "ApiError",
+    "ArchiveError",
     "BitbucketHost",
     "ConfigError",
     "DivergedError",
@@ -58,11 +62,14 @@ __all__ = [
     "GitHubHost",
     "GitLabHost",
     "GitMirrorError",
+    "StoppedError",
+    "Watch",
     "GiteaHost",
     "GogsHost",
     "Host",
     "LocalMirror",
     "Mirror",
+    "MirrorInUseError",
     "MirrorPlan",
     "MirrorResult",
     "Operation",

@@ -14,7 +14,7 @@ Now: the first version
 The first version copies between plain git servers, Gitea or Forgejo, Gogs,
 and GitLab, in any combination. Each was run against a real server with
 tokens; the copies between Gitea, Forgejo and Gogs servers are repeated on
-every pull request. It is released, with the image in the
+every pull request, and those with GitLab every week. It is released, with the image in the
 GitHub registry. What is still missing from it:
 
 * **Syncs to GitLab.** GitLab protects the default branch of a new
@@ -22,25 +22,26 @@ GitHub registry. What is still missing from it:
   which setting to change; decide whether a sync may change it itself.
 * **The image on Docker Hub**, where people look for images and where
   pulls are counted. It needs an account and a token of the maintainer.
-* **A repeatable check for GitLab**, as ``make check-gitea`` is for Gitea.
-  It was run by hand; the server takes minutes to start, so it may run on
-  a schedule instead of on every pull request.
-* **Git over SSH in the image.** It needs a key and the known hosts in
-  the container; decide how they are given, and try it.
 
 Next: the page, a little further
 --------------------------------
 
-* **Progress within a repository.** A large repository takes minutes; the
-  page only shows "waiting". git reports progress which can be passed on.
-* **Stopping a job.**
-* **Space before starting.** Gitea reports the size of a repository;
-  compare the sum with the free space and warn before the copy.
-* **Remember the servers**, not the tokens, between visits.
-* **A lock on the local mirror**, so that the command and the page, or two
-  pages, can share a folder.
-* **Retries when a host limits requests** (HTTP 429, and GitHub's 403
-  with its headers).
+* **Lists behind a proxy.** A server which names itself by another address
+  than the one the user gave links to its next page there, and the list of
+  an owner with more than one page is refused. The path could be asked at
+  the given address instead.
+* **Private repositories of a Gogs organization**: find out whether the list
+  leaves them out, and ask for the organization if it does.
+* **The user name for git on Bitbucket.** An API token may need another one
+  for git than for the API; one setting serves both.
+* **Answers which are not JSON**, such as the login page of a proxy, end in a
+  traceback of the command instead of advice.
+* **Stop on Windows** ends git only, not the programs it started.
+* **Show a wait for a limit in the page.** The wait of up to five minutes
+  is in the log only; the page shows the job as running.
+* **Progress in the command**, as the page has it.
+* **Sizes of a GitLab group.** The list of a group's projects has no sizes,
+  so the page says they are unknown; asking for each project gives them.
 
 Then: the hosts, one by one
 ---------------------------
@@ -110,7 +111,5 @@ Not planned
 Project
 -------
 
-* **Let the daily tests open an issue when they fail.** A scheduled run
-  which fails only shows in the Actions tab.
 * **A page titled with the version on Read the Docs**, by activating the
   tags there.

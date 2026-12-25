@@ -58,6 +58,26 @@ git
   ``receive.denyDeleteCurrent`` is set. The hosts refuse, which the test of
   a renamed default branch imitates with that setting.
 
+GitLab in a container
+---------------------
+
+``make check-gitlab`` runs it. What the script had to take into account:
+
+* **It answers 502 while it starts**, which takes minutes, so the script
+  waits up to ten for the sign-in page. ``docker logs`` of the container
+  shows what it is doing. The image is several GB.
+* **The port in** ``external_url`` **is the one it listens on** inside the
+  container, so the same number is published.
+* **A token is created by** ``gitlab-rails runner -``, which reads the Ruby
+  code from its standard input: no token appears in a command.
+* **The default branch is protected after the push has finished**, in a
+  queue. The script waits for it before it relies on it.
+* **The data of both servers is in memory**, mounted so that the hooks can
+  be run. On a busy machine with a slow disk Gitea did not answer within a
+  minute. GitLab took five minutes there either way.
+* **The image declares volumes**, which stay behind unless the container is
+  removed with ``--volumes``.
+
 The standard library
 --------------------
 
@@ -119,6 +139,12 @@ The image
   tags are not in the build context.
 * **A version between releases has a plus sign**, which a tag of an image
   cannot have. Only releases are pushed.
+* **ssh ignores** ``HOME`` and takes the home folder from ``/etc/passwd``.
+  The settings of the image are therefore in ``/etc/ssh/ssh_config.d``.
+  A key file named there may be missing without a message.
+* **ssh checks the mode of a key only if the user who runs it owns it.** An
+  unreadable key gives ``Load key ...: Permission denied``, followed by the
+  refusal of the server, as a key which the server does not know does.
 * **Inside a container** ``localhost`` **is the container.** A server on
   the machine is ``host.docker.internal``.
 
@@ -132,3 +158,12 @@ The workflows
   was not acquired by Runner of type hosted", before any step has run. It
   says nothing about the code; run it again.
 * On Windows the jobs run ``make`` in bash, which the runners have.
+* **A daily run which fails opens an issue**, one for each workflow, with
+  links to the run and its failed jobs. A further failure is a comment on
+  it, and the next daily run which passes closes it; a run which was
+  canceled changes nothing. The workflow ``Report daily runs`` starts when
+  the others have ended, and is the only one which may write issues. The
+  issue is found by its title and its author, so do not rename it. A
+  workflow which gets a schedule is added to its list, which a test checks.
+* **A workflow started by** ``workflow_run`` **runs from** ``master`` only,
+  so a change to it takes effect, and can be tried, after it is merged.

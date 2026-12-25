@@ -22,6 +22,8 @@ def _host(answers: dict[tuple[str, str], Any]) -> Any:
 def test_get() -> None:
     host = _host({("GET", f"{API}/repos/acme/api"): _data("acme/api")})
     assert host.get_repository(REPO) == RepositoryInfo(REPO, "d", True, "master", False)
+    sized = _host({("GET", f"{API}/repos/acme/api"): {**_data("acme/api"), "size": 3000}})
+    assert sized.get_repository(REPO).size == 3000  # bytes, unlike Gitea
     assert host.get_repository(RepositoryRef("acme", "other")) is None
     assert host._transport.headers["Authorization"] == "token t"
 
