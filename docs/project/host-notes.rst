@@ -70,6 +70,12 @@ Offered in the page. Forgejo shares the API.
   visibility and the default branch carried over; following a renamed
   default branch; archiving the source; and that a private repository is
   hidden without a token.
+* **Creating a repository needs more than the ``repository`` scope**: write
+  access to ``organization``, and for a repository of the account also to
+  ``user``, because the package asks for an organization of that name first.
+  Reading, listing included, needs read access to the three, and archiving
+  write access to ``repository``. (verified 2026-12-25 with Gitea 28.4 and
+  Forgejo 17.0.3)
 * The same between two Forgejo servers of version 17.0.3. (verified
   2026-12-16, and by ``make check-forgejo`` on every pull request)
 * **A server notices a push after git has finished**, in a queue. At the
