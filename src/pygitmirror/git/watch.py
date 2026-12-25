@@ -1,9 +1,12 @@
 """Following git commands while they run, and stopping them."""
 
+import logging
 import threading
 from collections.abc import Callable
 
 from pygitmirror.errors import StoppedError
+
+_logger = logging.getLogger(__name__)
 
 
 class Watch:
@@ -49,4 +52,7 @@ class Watch:
         :param percent: how much of it is done, from 0 to 100
         """
         if self.on_progress is not None:
-            self.on_progress(phase, percent)
+            try:
+                self.on_progress(phase, percent)
+            except Exception:  # noqa: BLE001 - git would wait for its output to be read
+                _logger.exception("the callback for the progress failed")

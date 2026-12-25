@@ -96,3 +96,8 @@ def test_a_timeout_keeps_no_credentials(tmp_path: Path) -> None:
         )
     assert "secret" not in str(raised.value)
     assert raised.value.__cause__ is None and raised.value.__suppress_context__
+
+
+def test_a_token_in_place_of_a_user_name_is_hidden() -> None:
+    assert redact("fetch https://ghp_secret@example.com/a") == "fetch https://***@example.com/a"
+    assert redact("see https://example.com/@me") == "see https://example.com/@me"

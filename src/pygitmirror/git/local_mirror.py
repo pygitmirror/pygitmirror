@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from pathlib import Path
 
+from pygitmirror.errors import ConfigError
 from pygitmirror.git._remote import MIRRORED, parse_refs
 from pygitmirror.git._remove import remove_tree
 from pygitmirror.git.git import Git
@@ -62,9 +63,13 @@ class LocalMirror:
         :param url: the URL of the repository to copy
         :param config: the configuration which authenticates
         :raises GitError: if the repository cannot be read
+        :raises ConfigError: if the folder cannot be created
         """
         if not self.is_mirror(self._path):
-            self._path.mkdir(parents=True, exist_ok=True)
+            try:
+                self._path.mkdir(parents=True, exist_ok=True)
+            except OSError as error:
+                raise ConfigError(f"cannot create the local copy {self._path}: {error}") from error
             self._git.run("init", "--quiet", "--bare", str(self._path))
         refspecs = [f"+{refspec}" for refspec in _REFSPECS]
         # A quiet fetch leaves out the progress of the download, even if asked.

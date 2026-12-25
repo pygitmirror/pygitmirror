@@ -126,3 +126,13 @@ def test_what_git_leaves_behind_does_not_hang_it(
     runner = Git().watched(Watch())
     assert runner.run("-c", "alias.leave=!sleep 30 & echo done", "leave", cwd=tmp_path) == "done\n"
     assert time.monotonic() - begin < 10
+
+
+def test_a_callback_which_fails_does_not_stop_the_reading() -> None:
+    def fail(phase: str, percent: int) -> None:
+        raise ValueError(phase)
+
+    messages: list[str] = []
+    lines = iter(["Counting objects:  45% (9/20)\n", "fatal: early EOF\n"])
+    watched._read_messages(lines, messages, Watch(fail))  # type: ignore[arg-type]
+    assert messages == ["fatal: early EOF\n"]

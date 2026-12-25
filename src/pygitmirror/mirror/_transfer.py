@@ -15,6 +15,7 @@ from pygitmirror.errors import (
     VerificationError,
 )
 from pygitmirror.git import Git, LocalMirror, default_branch, list_refs
+from pygitmirror.git._redact import redact
 from pygitmirror.hosts import Host, RepositoryInfo
 from pygitmirror.mirror.mirror_plan import MirrorPlan
 from pygitmirror.mirror.mirror_result import MirrorResult
@@ -37,6 +38,11 @@ class Endpoint(NamedTuple):
     def url(self) -> str:
         """The URL which git reads and writes the repository at."""
         return self.host.repository_url(self.ref)
+
+    @property
+    def shown(self) -> str:
+        """The URL for messages and the log, without credentials."""
+        return redact(self.url)
 
     @property
     def config(self) -> dict[str, str]:
@@ -122,6 +128,19 @@ def _copy_default_branch(
     destination.host.set_default_branch(destination.ref, branch)
 
 
+def _refuse_more_deletions(source: Endpoint, listed: MirrorPlan, plan: MirrorPlan) -> None:
+    """Refuse to delete what the source still had when it was listed.
+
+    It lost branches or tags meanwhile, or the local mirror could not hold
+    them all, as on a file system which takes ``Fix`` and ``fix`` for one.
+    """
+    if missing := sorted(set(plan.delete) - set(listed.delete)):
+        raise VerificationError(
+            f"{source.shown} was listed with {missing[0]}, which is missing from what was "
+            "fetched; nothing was changed. Run it again"
+        )
+
+
 def _diverged(
     mirror: LocalMirror, plan: MirrorPlan, source_refs: Mapping[str, str], refs: Mapping[str, str]
 ) -> list[str]:
@@ -166,9 +185,9 @@ def transfer(
     if archive_source and not (source.host.has_api and source.host.can_archive):
         raise UnsupportedError(f"{source.host.url} cannot archive a repository")
     if source.url == destination.url:
-        raise ConfigError(f"the source and the destination are both {source.url}")
+        raise ConfigError(f"the source and the destination are both {source.shown}")
 
-    _logger.info("%s %s -> %s", operation, source.url, destination.url)
+    _logger.info("%s %s -> %s", operation, source.shown, destination.shown)
     source_refs = list_refs(git, source.url, source.config)
     info, created = _ensure_exists(git, source, destination, dry_run)
     # A repository which a dry run would create does not exist to be read.
@@ -176,11 +195,11 @@ def transfer(
     plan = MirrorPlan.compare(source_refs, refs)
     if prune and refs and not source_refs:
         raise EmptySourceError(
-            f"{source.url} has no branches or tags; not deleting those of {destination.url}"
+            f"{source.shown} has no branches or tags; not deleting those of {destination.shown}"
         )
     if operation is Operation.MIGRATE and plan.delete:
         raise VerificationError(
-            f"{destination.url} has branches or tags which the source does not have, "
+            f"{destination.shown} has branches or tags which the source does not have, "
             f"such as {plan.delete[0]}"
         )
     set_default = created or operation is not Operation.CLONE
@@ -192,7 +211,9 @@ def transfer(
             mirror.fetch(source.url, source.config)
             # What was fetched is what is pushed, should the source have moved.
             source_refs = mirror.refs()
-            plan = MirrorPlan.compare(source_refs, refs)
+            listed, plan = plan, MirrorPlan.compare(source_refs, refs)
+            if prune:
+                _refuse_more_deletions(source, listed, plan)
             if not force and (diverged := _diverged(mirror, plan, source_refs, refs)):
                 raise DivergedError(diverged)
             if not dry_run:
@@ -215,10 +236,12 @@ def transfer(
 
     if operation is Operation.MIGRATE and not dry_run:
         if list_refs(git, destination.url, destination.config) != source_refs:
-            raise VerificationError(f"{destination.url} does not match {source.url} after the push")
+            raise VerificationError(
+                f"{destination.shown} does not match {source.shown} after the push"
+            )
     if archive_source and not dry_run:
         git.refuse_if_stopped()
-        _logger.info("archiving %s", source.url)
+        _logger.info("archiving %s", source.shown)
         try:
             source.host.archive_repository(source.ref)
         except ApiError as error:
