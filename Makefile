@@ -4,7 +4,8 @@ SOURCES := src tests docs .github/scripts
 
 .PHONY: help install install-test install-latest lint format typecheck test coverage check \
 	docs docs-live docs-images docs-clean version build check-release publish clean \
-	serve check-gitea check-forgejo check-gitea-forgejo check-gogs docker-build docker-check docker-publish
+	serve check-gitea check-forgejo check-gitea-forgejo check-gogs docker-build docker-check docker-publish \
+	report-daily-run
 
 help:  ## Show the available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -98,6 +99,9 @@ docker-publish:  ## Build the image for both architectures and push it
 	docker buildx build --platform linux/amd64,linux/arm64 \
 		--build-arg VERSION=$(IMAGE_VERSION) \
 		--tag $(IMAGE):$(IMAGE_VERSION) --tag $(IMAGE):latest --push .
+
+report-daily-run:  ## Open or close the issue of a daily run; for the workflow only
+	@uv run --no-project python .github/scripts/report_daily_run.py
 
 clean: docs-clean  ## Remove build, test and cache artifacts
 	rm -rf dist htmlcov coverage.xml .coverage .pytest_cache .mypy_cache .ruff_cache

@@ -84,6 +84,9 @@ Run ``make`` without arguments to list the targets.
      - check that the built image starts and is locked down
    * - ``make docker-publish``
      - build the image for both architectures and push it
+   * - ``make report-daily-run``
+     - open, update or close the issue of a daily run; only the workflow
+       ``Report daily runs`` calls it, since it writes to GitHub
    * - ``make clean``
      - remove build, test and cache artifacts
 
@@ -100,7 +103,7 @@ Layout
        cli/        the git-mirror command
        web/        the page: its server, its jobs, and static/ with its files
        errors.py   the exceptions
-   tests/          the same layout, and helpers.py
+   tests/          the same layout, helpers.py, and workflows/ for the scripts of CI
    docs/           this documentation; scripts/ draws its diagrams
 
 :doc:`design` explains how the parts work together and how to add a host,
@@ -193,6 +196,9 @@ Continuous integration
        Gitea, Forgejo and Gogs servers, and pushes the image at a release
    * - ``Publish``
      - uploads a release to PyPI
+   * - ``Report daily runs``
+     - opens an issue when a daily run of another workflow fails, and
+       closes it when a later one passes; see :doc:`maintenance`
 
 The workflows call make targets only, so that what CI runs can be run
 locally in the same way.

@@ -88,10 +88,14 @@ source = "vcs"
 
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/tests", "/README.md", "/LICENSE"]
+# They test the scripts in .github, which are not included.
+exclude = ["/tests/workflows"]
 
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The scripts of the workflows are not part of the package.
+pythonpath = [".github/scripts"]
 
 
 [tool.coverage.run]

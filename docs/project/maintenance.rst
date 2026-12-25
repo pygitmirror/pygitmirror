@@ -132,3 +132,12 @@ The workflows
   was not acquired by Runner of type hosted", before any step has run. It
   says nothing about the code; run it again.
 * On Windows the jobs run ``make`` in bash, which the runners have.
+* **A daily run which fails opens an issue**, one for each workflow, with
+  links to the run and its failed jobs. A further failure is a comment on
+  it, and the next daily run which passes closes it; a run which was
+  canceled changes nothing. The workflow ``Report daily runs`` starts when
+  the others have ended, and is the only one which may write issues. The
+  issue is found by its title and its author, so do not rename it. A
+  workflow which gets a schedule is added to its list, which a test checks.
+* **A workflow started by** ``workflow_run`` **runs from** ``master`` only,
+  so a change to it takes effect, and can be tried, after it is merged.
