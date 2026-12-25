@@ -135,6 +135,8 @@ Using it
 
 1. **Servers.** Choose the kind of each server and enter its address and
    an access token; :doc:`hosts` says what a token must be allowed to do.
+   At the next visit the servers are filled in again, the tokens are not; see
+   `What the browser remembers`_.
 2. **Repositories.** Enter the owner at the source. "List repositories"
    fills in every repository of the owner; remove the lines you do not
    want, or type the names. Enter another owner for the destination when
@@ -179,6 +181,20 @@ not stop the others. One job runs at a time.
    :class: only-dark
    :width: 100%
    :alt: The results of a preview: how many branches and tags would be created, updated and deleted, and one row per repository
+
+What the browser remembers
+--------------------------
+
+The page keeps the kind, the address and the address for git of both
+servers, and the two owners, in the storage of your browser. **A token is
+never kept**: enter it again at each visit. An address with a user name or
+password in it, such as ``https://user:token@host``, is not kept either;
+the user name of an SSH address, as in ``ssh://git@host``, is fine.
+
+"Forget the servers", below the two forms, deletes what is kept and empties
+the forms. The browser keeps the servers separately for each address of the
+page: with another ``--port``, or with ``localhost`` instead of
+``127.0.0.1``, the forms start empty.
 
 When something fails
 --------------------
@@ -228,7 +244,8 @@ What it protects, and what it does not
 
 Tokens are typed into the page, sent to the program on your machine, used
 for the two servers, and forgotten when the job ends. They are not written
-to disk, not logged, and not kept by the browser.
+to disk, not logged, and not kept by the browser, which remembers only the
+servers and the owners.
 
 The page is not built to be put on the internet or shared between people:
 it has one key and no accounts, and it is served over plain HTTP. Keep it

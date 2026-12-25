@@ -63,6 +63,7 @@ fieldset.panel > legend + * { clear: both; }
 .pair, .choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .actions { display: flex; align-items: end; }
+.pair + .cta { margin-top: 14px; }
 
 label { display: grid; gap: 6px; font-size: 1.4rem; font-weight: 500; }
 input[type="text"], input[type="url"], input[type="password"], select, textarea {
