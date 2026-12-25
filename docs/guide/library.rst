@@ -148,4 +148,5 @@ Logging
 
 The package logs to the logger ``pygitmirror`` and configures nothing. At
 ``INFO`` it logs each operation and each change of a host; at ``DEBUG``
-every git command and request. Tokens are never logged.
+every git command and request. A wait for a host which limits requests is a
+``WARNING``. Tokens are never logged.

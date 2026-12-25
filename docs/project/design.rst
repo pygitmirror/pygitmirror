@@ -53,7 +53,8 @@ The layers
      - One class per service, derived from ``Host``. A host answers where
        the git data of a repository is and how git authenticates there, and
        it reads, creates, lists and changes repositories through the API.
-       ``ApiClient`` sends the requests.
+       ``ApiClient`` sends the requests, and ``RateLimitPolicy`` decides
+       when one which the server refused because of a limit is sent again.
    * - ``pygitmirror.mirror``
      - The operations. ``Mirror`` is the entry point of the library;
        ``MirrorPlan`` is the difference between two repositories and

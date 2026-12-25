@@ -129,7 +129,8 @@ _API = {
     409: "The server says a repository of this name exists already but cannot be used.",
     422: "The server refused the request. A repository of this name may exist already, "
     "or the name is not allowed there.",
-    429: "The server limits how many requests it takes. Wait a while and run it again.",
+    429: "The server limits how many requests it takes. Wait a while and run it again; "
+    "the details say when the limit ends, if the server told.",
 }
 
 
