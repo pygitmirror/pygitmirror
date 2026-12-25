@@ -78,6 +78,11 @@ Offered in the page. Forgejo shares the API.
   reached by their container names. (verified 2026-11-25)
 * An organization or user which does not exist is not created: the
   destination owner must exist. (verified 2026-11-25)
+* ``size`` of a repository is in KiB: a push of 5 MB of random data to
+  Gitea 28.4 gives 4908, about a second after git has finished; until then,
+  and for an empty repository, it is 23. (verified 2026-12-25) The size
+  includes the Git LFS files, which are not copied. Forgejo converts the
+  size in the same way. (from the source code of both, not tried)
 * From Gitea 28.4 to Forgejo 17.0.3 and back, with the same checks.
   (verified 2026-12-16, and by ``make check-gitea-forgejo`` on every pull
   request)
@@ -111,6 +116,8 @@ grown apart since. Everything here is about version 0.14.4 in a container.
   no such branch, ``HEAD`` names one which does not exist. Deleting the
   default branch is refused by git. (verified 2026-12-16)
 * There is no request for the version. (verified 2026-12-16)
+* ``size`` of a repository is in bytes, unlike in Gitea: 5013504 after a
+  push of 5 MB of random data. (verified 2026-12-25)
 * Clone, sync and migrate from Gogs to Gogs, Gitea and Forgejo, and from
   Gitea and Forgejo to Gogs, with tokens; from Gitea also through the
   page. (verified 2026-12-16; with Gitea, both ways, by ``make
@@ -147,6 +154,8 @@ In the library and the command; not offered in the page yet.
 * Creating is limited to about 80 requests a minute and 500 an hour. A
   limit answers with 403 or 429. (documented)
 * An Enterprise Server has no limit on requests by default. (documented)
+* ``size`` of a repository is in kilobytes and calculated every hour.
+  (documented) It is read as KiB, which is not checked.
 * **Not verified:** anything with a token.
 
 GitLab
@@ -164,6 +173,11 @@ Offered in the page.
   (documented)
 * The visibility "internal" has no counterpart elsewhere and is copied as
   private. (documented)
+* The size is ``statistics.repository_size``, in bytes. It is given with
+  ``statistics=true`` to a token with at least the Reporter role, for one
+  project and for the projects of a user. The list of a group's projects
+  has no such parameter, so the sizes of a group are unknown here.
+  (documented, not tried)
 * A deleted project may be kept for some days, during which its path is
   taken. (reported)
 * With a token, against a self-managed server of the Community Edition
@@ -195,6 +209,8 @@ In the library and the command; not offered in the page yet.
   tokens, with ``x-token-auth`` as the user name for git. API tokens and
   app passwords of a user need the user's name. (documented)
 * A repository cannot be archived. (documented)
+* A repository has a ``size``, whose unit the description of the API does
+  not give. (documented) It is read as bytes. (reported)
 * Whether a ``PUT`` with only ``mainbranch`` changes the default branch
   and nothing else is not known. (to be tried)
 * **Not verified:** anything with a token.

@@ -52,6 +52,7 @@ class BitbucketHost(Host):
             description=data.get("description") or "",
             private=bool(data.get("is_private", True)),
             default_branch=(data.get("mainbranch") or {}).get("name") or None,
+            size=data.get("size"),
         )
 
     @override

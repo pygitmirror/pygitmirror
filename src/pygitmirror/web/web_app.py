@@ -148,6 +148,7 @@ class WebApp:
                             "private": info.private,
                             "archived": info.archived,
                             "default_branch": info.default_branch,
+                            "size": info.size,
                         }
                         for info in listed
                     ]

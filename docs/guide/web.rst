@@ -125,6 +125,15 @@ can copy is limited by the free space of that folder or volume**.
 A local copy is about as large as the repository is on its server: the
 history, compressed, without checked-out files. The page shows how much the
 copies use and how much is free, and warns when less than 1 GB is free.
+
+After "List repositories" the page also shows the size of the chosen
+repositories, as the source reports it, and warns when they need more than
+is free. What a local copy holds already is subtracted. The warning does not
+stop you: the size is an estimate, and on Gitea and Forgejo it includes Git
+LFS files, which are not copied. A repository whose size is not known is
+named as such and not counted: one you typed without listing, or one of a
+GitLab group, whose list has no sizes.
+
 "Delete the local copies" frees the space; nothing but speed is lost.
 
 A copy which ran out of space fails with the message of git, and leaves

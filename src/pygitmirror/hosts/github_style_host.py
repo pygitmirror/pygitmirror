@@ -23,6 +23,8 @@ class GitHubStyleHost(Host):
 
     #: The parameter which sets the number of items of a page, and its value.
     _page_size: ClassVar[tuple[str, int]]
+    #: The number of bytes in the unit which the API gives sizes in.
+    _size_unit: ClassVar[int] = 1024
 
     @abstractmethod
     def _own_repositories(self) -> tuple[str, dict[str, str | int]]:
@@ -30,12 +32,14 @@ class GitHubStyleHost(Host):
 
     def _info(self, data: Mapping[str, Any]) -> RepositoryInfo:
         """Convert a repository of the API."""
+        size = data.get("size")
         return RepositoryInfo(
             ref=RepositoryRef.parse(data["full_name"]),
             description=data.get("description") or "",
             private=bool(data.get("private", True)),
             default_branch=data.get("default_branch") or None,
             archived=bool(data.get("archived", False)),
+            size=None if size is None else size * self._size_unit,
         )
 
     def _is_account(self, owner: str) -> bool:

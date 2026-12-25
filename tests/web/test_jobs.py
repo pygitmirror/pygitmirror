@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from pygitmirror import ApiError, GiteaHost, PlainHost
+from pygitmirror import ApiError, GiteaHost, PlainHost, RepositoryInfo, RepositoryRef
 from pygitmirror.web import _forms
 from tests.helpers import Workshop, git, refs
 from tests.web.conftest import Client, body
@@ -83,6 +83,19 @@ def test_a_failed_request_is_explained(client: Client, monkeypatch: pytest.Monke
     assert response.status == 400
     assert body(response)["error"].startswith("The server did not accept the token")
     assert "answered 401" in body(response)["details"]
+
+
+def test_a_list_has_the_sizes_which_are_known(
+    client: Client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = [
+        RepositoryInfo(RepositoryRef("org", "one"), size=2048),
+        RepositoryInfo(RepositoryRef("org", "two")),
+    ]
+    monkeypatch.setattr(GiteaHost, "list_repositories", lambda self, owner: found)
+    host = {"provider": "gitea", "url": "http://git.example.com", "token": "t"}
+    answer = body(client.post("/api/repositories", {"host": host, "owner": "org"}))
+    assert [item["size"] for item in answer["repositories"]] == [2048, None]
 
 
 def test_copies_are_kept_or_deleted(

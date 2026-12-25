@@ -16,8 +16,9 @@ DATA = {
     "description": "d",
     "is_private": False,
     "mainbranch": {"type": "branch", "name": "main"},
+    "size": 3000,
 }
-INFO = RepositoryInfo(REPO, "d", False, "main")
+INFO = RepositoryInfo(REPO, "d", False, "main", size=3000)
 
 
 def test_get() -> None:

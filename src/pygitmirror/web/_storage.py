@@ -28,15 +28,20 @@ def usage(workdir: Path) -> dict[str, Any]:
     """Measure the local mirrors and the disk they are on.
 
     :param workdir: the folder of the local mirrors
-    :returns: the folder, the number of mirrors, the bytes they use, and
-        the free and total bytes of the disk
+    :returns: the folder, the number of mirrors, the bytes they use, the
+        bytes of each by the path of its repository, and the free and total
+        bytes of the disk
     """
-    mirrors = _mirrors(workdir)
+    copies = {
+        mirror.relative_to(workdir).with_suffix("").as_posix(): _size(mirror)
+        for mirror in _mirrors(workdir)
+    }
     disk = shutil.disk_usage(workdir if workdir.is_dir() else workdir.parent)
     return {
         "path": str(workdir),
-        "mirrors": len(mirrors),
-        "used": sum(_size(mirror) for mirror in mirrors),
+        "mirrors": len(copies),
+        "used": sum(copies.values()),
+        "copies": copies,
         "free": disk.free,
         "total": disk.total,
     }
