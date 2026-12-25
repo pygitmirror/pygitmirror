@@ -25,7 +25,10 @@ _LOCAL = ("localhost", "127.0.0.1", "[::1]")
 def _forgetting(mirror: Mirror, results: Iterator[MirrorResult]) -> Iterator[MirrorResult]:
     """Pass results on, deleting the local mirror of each repository once it is done."""
     for result in results:
-        mirror.forget(result.source)
+        try:
+            mirror.forget(result.source)
+        except GitMirrorError as error:
+            _logger.info("keeping a local copy: %s", error)
         yield result
 
 
@@ -158,7 +161,7 @@ class WebApp:
         if path == "/api/storage/clear":
             if self._jobs.busy:
                 return Response.error(409, "a job is running; wait until it is finished")
-            return Response.json({"deleted": _storage.clear(self._workdir)})
+            return Response.json(_storage.clear(self._workdir))
         return Response.error(404, "not found")
 
     def _start(self, data: dict[str, Any]) -> Response:

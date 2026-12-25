@@ -110,7 +110,8 @@ async function start(dryRun) {
 async function clearCopies() {
   if (!confirm("Delete all local copies? The next sync downloads every repository again.")) return;
   try {
-    await api.clearStorage();
+    const { in_use: inUse } = await api.clearStorage();
+    if (inUse) say(byId("run-status"), `Local copies in use by another git-mirror were kept: ${inUse}.`);
   } catch (error) {
     say(byId("run-status"), error.message, "error");
   }

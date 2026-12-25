@@ -111,6 +111,8 @@ The single-repository methods raise. All errors derive from
      - the destination of a migration does not equal the source
    * - :class:`~pygitmirror.errors.EmptySourceError`
      - a sync would delete everything at the destination
+   * - :class:`~pygitmirror.errors.MirrorInUseError`
+     - another operation is using the local mirror in the ``workdir``
    * - :class:`~pygitmirror.errors.UnsupportedError`
      - the host cannot do what was asked
    * - :class:`~pygitmirror.errors.ConfigError`
@@ -135,9 +137,11 @@ The library is written to be driven by a long-running program:
 
      mirror = Mirror(source, destination, git=Git(allowed_protocols=("https", "ssh"), timeout=3600))
 
-Two calls must not use the same local mirror at the same time: give
-concurrent jobs for the same repository different ``workdir`` folders, or
-run them one after the other.
+Threads and processes may share a ``workdir``. Each local mirror has a lock:
+a second call which needs the same one at the same time fails at once with
+:class:`~pygitmirror.errors.MirrorInUseError` and can be repeated later.
+Give jobs which must run at the same time for the same repository different
+``workdir`` folders.
 
 The page of the package, :doc:`web`, is such a program, in
 ``pygitmirror.web``. ``WebApp`` can be served by another HTTP server

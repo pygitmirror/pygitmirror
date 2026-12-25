@@ -44,7 +44,9 @@ Options
    * - ``--destination-org OWNER``
      - the owner at the destination, when it is not named the same
    * - ``--sync-path FOLDER``
-     - the folder of the local mirrors; the current folder by default
+     - the folder of the local mirrors; the current folder by default. Runs
+       which overlap may share it: a repository which another one is
+       copying fails, and can be run again
    * - ``--dry-run``
      - report what would be done without changing anything
    * - ``--no-prune``

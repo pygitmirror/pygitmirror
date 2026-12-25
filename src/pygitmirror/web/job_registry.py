@@ -12,8 +12,8 @@ from pygitmirror.web.job import Job
 class JobRegistry:
     """Starts jobs, one at a time, and remembers the most recent ones.
 
-    One job at a time keeps two operations from using the same local mirror
-    at once.
+    One job at a time is what the page shows. Other processes may use the
+    same local mirrors; a lock on each mirror keeps them apart.
 
     :param keep: the number of finished jobs to remember
     """

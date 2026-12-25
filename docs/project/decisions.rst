@@ -126,6 +126,18 @@ The command line
    needed to push, and checking out is the slowest part for a large
    repository. The old folders are not used anymore and can be deleted.
 
+**A local mirror in use fails the second operation, at once.**
+   The other operation can take hours, and a wait looks like a program
+   which hangs. A failure says why, lets the other repositories of the run
+   go on, and is safe to repeat. The lock is one of the operating system
+   on an open file, not a file whose existence is the lock, which a
+   process that dies would leave behind.
+
+**The lock files are in** ``<workdir>/.locks`` **and are never deleted.**
+   Inside the mirror, a lock would be deleted together with it, which
+   Windows refuses while it is open. Deleting a lock file next to the
+   mirror lets one process lock the old file and another a new one.
+
 The page
 --------
 
@@ -146,8 +158,9 @@ The page
    key keeps them out without making the user choose a password.
 
 **One job at a time.**
-   Two jobs could fetch into the same local mirror at once. Until the
-   mirror has a lock, the page refuses a second job.
+   The page shows the results of one job. The lock on a local mirror keeps
+   other processes apart; it is not a reason to run two jobs in one page,
+   where the second would fail at each repository they share.
 
 **The page offers a host only once it is verified.**
    The library has classes for five services, tested against stand-ins.
