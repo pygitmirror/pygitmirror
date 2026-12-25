@@ -31,6 +31,9 @@ IMAGE = "gitlab/gitlab-ce:latest"
 GITLAB, GITLAB_PORT = "check-gitlab-server", 47441
 GITEA, GITEA_PORT = "check-gitlab-gitea", 47442
 START_MINUTES = 10
+# The data is kept in memory: a slow disk made both servers take minutes. The
+# servers run hooks from there.
+IN_MEMORY = "--tmpfs={}:exec"
 # One process of everything, and none of the services which only observe.
 SETTINGS = f"""
 external_url 'http://127.0.0.1:{GITLAB_PORT}'
@@ -81,6 +84,7 @@ def start_gitlab() -> Host:
     }
     subprocess.run(
         ["docker", "run", "--detach", "--name", GITLAB, "--shm-size=256m",
+         IN_MEMORY.format("/var/opt/gitlab"),
          f"--publish=127.0.0.1:{GITLAB_PORT}:{GITLAB_PORT}",
          "--env=GITLAB_OMNIBUS_CONFIG", "--env=GITLAB_ROOT_PASSWORD", IMAGE],
         env=environment, check=True, stdout=subprocess.DEVNULL,
@@ -212,7 +216,8 @@ def main() -> int:
     try:
         with tempfile.TemporaryDirectory() as folder:
             # First the one which is quick, while the machine is not busy yet.
-            gitea = start("gitea", GITEA, GITEA_PORT, Path(folder))
+            gitea = start("gitea", GITEA, GITEA_PORT, Path(folder),
+                          IN_MEMORY.format("/data"))  # fmt: skip
             gitlab = start_gitlab()
             work = Path(folder) / "work"
             work.mkdir()
