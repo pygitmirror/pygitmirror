@@ -32,6 +32,20 @@ def test_error_status_raises_with_the_message(body: object) -> None:
     assert raised.value.status == 403
 
 
+@pytest.mark.parametrize(
+    "header",
+    ["token 0123456789abcdef", "Bearer 0123456789abcdef", "Basic bWU6MDEyMzQ1Njc4OWFiY2RlZg=="],
+)
+def test_a_token_which_the_server_repeats_is_hidden(header: str) -> None:
+    # What Forgejo 17 answers, and a server which repeats the header itself.
+    body = {"message": f"access token does not exist [sha: 0123456789abcdef] {header}"}
+    transport = FakeTransport({("GET", f"{BASE}/x"): ApiResponse(401, {}, body)})
+    with pytest.raises(ApiError, match="access token does not exist") as raised:
+        ApiClient(BASE, {"Authorization": header}, transport=transport).request("GET", "/x")
+    assert "0123456789abcdef" not in str(raised.value)
+    assert header.split()[1] not in str(raised.value)
+
+
 def test_paginate_follows_link_headers() -> None:
     link = {"link": f'<{BASE}/x?page=2>; rel="next", <{BASE}/x?page=9>; rel="last"'}
     transport = FakeTransport(

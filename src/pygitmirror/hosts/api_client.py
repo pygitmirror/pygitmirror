@@ -6,6 +6,7 @@ from collections.abc import Iterator, Mapping
 from typing import Any
 from urllib.parse import urlencode, urlsplit
 
+from pygitmirror._secrets import hide_secrets
 from pygitmirror.errors import ApiError, ConfigError
 from pygitmirror.hosts._transport import Transport, same_origin, send
 from pygitmirror.hosts.api_response import ApiResponse
@@ -95,7 +96,8 @@ class ApiClient:
         )
         # A redirect which was not followed points to another server.
         if not 200 <= response.status < 300:
-            detail = f": {response.message}" if response.message else ""
+            message = hide_secrets(response.message, self._headers.get("Authorization"))
+            detail = f": {message}" if message else ""
             detail += self._rate_limits.describe(response)
             raise ApiError(
                 f"{method} {url} answered {response.status}{detail}", status=response.status
