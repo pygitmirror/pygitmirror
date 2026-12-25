@@ -41,7 +41,7 @@ prometheus_monitoring['enable'] = false
 gitlab_kas['enable'] = false
 """
 # Read from the standard input, so that the token is in no command.
-CREATE_TOKEN = """
+ADD_ACCESS = """
 token = User.find_by_username('root').personal_access_tokens.build(
   name: 'check', scopes: ['api'], expires_at: 2.days.from_now)
 token.set_token('{token}')
@@ -92,7 +92,7 @@ def start_gitlab() -> Host:
     token = f"glpat-{secrets.token_hex(16)}"
     subprocess.run(
         ["docker", "exec", "--interactive", GITLAB, "gitlab-rails", "runner", "-"],
-        input=CREATE_TOKEN.format(token=token), check=True, text=True,
+        input=ADD_ACCESS.format(token=token), check=True, text=True,
     )  # fmt: skip
     host = make_host("gitlab", url=url, token=token)
     print(f"version {host._api.request('GET', '/version').body['version']}")  # noqa: SLF001

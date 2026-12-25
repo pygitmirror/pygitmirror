@@ -58,6 +58,23 @@ git
   ``receive.denyDeleteCurrent`` is set. The hosts refuse, which the test of
   a renamed default branch imitates with that setting.
 
+GitLab in a container
+---------------------
+
+``make check-gitlab`` runs it. What the script had to take into account:
+
+* **It answers 502 while it starts**, which takes minutes, so the script
+  waits up to ten for the sign-in page. ``docker logs`` of the container
+  shows what it is doing. The image is several GB.
+* **The port in** ``external_url`` **is the one it listens on** inside the
+  container, so the same number is published.
+* **A token is created by** ``gitlab-rails runner -``, which reads the Ruby
+  code from its standard input: no token appears in a command.
+* **The default branch is protected after the push has finished**, in a
+  queue. The script waits for it before it relies on it.
+* **The image declares volumes**, which stay behind unless the container is
+  removed with ``--volumes``.
+
 The standard library
 --------------------
 
