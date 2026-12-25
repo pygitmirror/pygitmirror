@@ -33,14 +33,15 @@ function limits(chosen, role) {
 // reads them.
 export function buildHost(fieldset, providers) {
   const role = fieldset.dataset.role;
-  const provider = el("select", { name: `${role}-provider` });
+  const provider = el("select", { id: `${role}-provider`, name: `${role}-provider` });
   for (const item of providers) {
     provider.append(el("option", { value: item.name, text: LABELS[item.name] || item.name }));
   }
-  const url = el("input", { type: "url", autocomplete: "off", spellcheck: "false" });
+  const url = el("input", { id: `${role}-url`, type: "url", autocomplete: "off", spellcheck: "false" });
   // "new-password" keeps a password manager from offering to fill or save it.
   const token = el("input", { type: "password", autocomplete: "new-password" });
   const gitUrl = el("input", {
+    id: `${role}-git-url`,
     type: "text",
     autocomplete: "off",
     spellcheck: "false",

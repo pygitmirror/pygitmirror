@@ -191,6 +191,12 @@ group.
 **Field.** A label above an input. Inputs are mono 1.4rem on ``--bg`` with
 a hairline border and radius 10px.
 
+**Remembered servers.** Below the two forms of the servers, a small button
+"Forget the servers" with a hint beside it which says what the browser
+keeps. The button is disabled while nothing is kept, and the line is hidden
+when the browser has no storage. A new field is remembered only when it is
+added to the list in ``servers.js``; never one which can hold a secret.
+
 **Choice.** A card which is a radio button: a 3px bar on its left edge in
 its categorical color, a name in mono, one sentence. The chosen one has a
 border in that color.

@@ -38,9 +38,35 @@ Tokens
      - the command reads tokens from environment variables only
    * - the browser
      - the page keeps a token in a form field only: not in storage, not in
-       a cookie, and the field asks password managers not to save it
+       a cookie, and the field asks password managers not to save it; what
+       is stored is listed in `What the browser stores`_
    * - a finished job of the page
      - a job drops the hosts, and with them the tokens, when it ends
+
+What the browser stores
+-----------------------
+
+The page keeps two things in the browser's ``localStorage``: the chosen
+theme, and the servers of the last visit. The second is a fixed list of
+fields in ``servers.js``: the kind, the address and the address for git of
+both servers, and the two owners.
+
+* The list is written out field by field. The token fields are not on it,
+  the module does not name them, and a test checks that.
+* An address is stored only when it is a complete ``http``, ``https`` or
+  ``ssh`` address without a secret in it. Over HTTP an ``@`` anywhere
+  refuses it, as a user name alone can be a token; with ``ssh`` a user name
+  is allowed and a password is not. A query or a fragment refuses it too.
+* An owner is stored only when it consists of the characters of a name. A
+  token typed into the field of an owner cannot be told from a name.
+* What is read back passes the same checks, so storage which was damaged
+  or changed cannot put anything else into the form.
+* "Forget the servers" deletes the entry and empties both forms, the
+  tokens included.
+
+The names of servers and owners can be read by whoever uses the same
+browser profile, and by another program which serves a page on the same
+address and port later. They give no access to anything.
 
 Input
 -----

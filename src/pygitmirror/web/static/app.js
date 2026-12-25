@@ -5,6 +5,7 @@ import { createFlow } from "./backdrop.js";
 import { byId, bytes, say } from "./dom.js";
 import { buildHost } from "./hosts.js";
 import { renderJob } from "./results.js";
+import { rememberServers } from "./servers.js";
 import { initTheme } from "./theme.js";
 
 const POLL = 700;
@@ -135,6 +136,7 @@ async function init() {
     byId("version").textContent = `v${session.version.split("+")[0]}`;
     readSource = buildHost(document.querySelector('[data-role="source"]'), session.providers);
     readDestination = buildHost(document.querySelector('[data-role="destination"]'), session.providers);
+    rememberServers();
   } catch (error) {
     say(byId("run-status"), error.message, "error");
   }
