@@ -30,5 +30,6 @@ export const api = {
   clearStorage: () => request("POST", "/api/storage/clear", {}),
   repositories: (host, owner) => request("POST", "/api/repositories", { host, owner }),
   start: (job) => request("POST", "/api/jobs", job),
+  stop: (id) => request("POST", `/api/jobs/${encodeURIComponent(id)}/stop`, {}),
   job: (id) => request("GET", `/api/jobs/${encodeURIComponent(id)}`),
 };

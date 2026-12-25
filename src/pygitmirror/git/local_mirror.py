@@ -67,8 +67,10 @@ class LocalMirror:
             self._path.mkdir(parents=True, exist_ok=True)
             self._git.run("init", "--quiet", "--bare", str(self._path))
         refspecs = [f"+{refspec}" for refspec in _REFSPECS]
+        # A quiet fetch leaves out the progress of the download, even if asked.
+        shown = "--progress" if self._git.watching else "--quiet"
         self._git.run(
-            "fetch", "--quiet", "--prune", "--no-tags", url, *refspecs,
+            "fetch", shown, "--prune", "--no-tags", url, *refspecs,
             cwd=self._path, config={**_WAIT_FOR_MAINTENANCE, **(config or {})},
         )  # fmt: skip
 
@@ -110,5 +112,7 @@ class LocalMirror:
         :raises GitError: if the server refuses the push
         """
         refspecs = [f"+{refspec}" if force else refspec for refspec in _REFSPECS]
-        options = ["--prune"] if prune else []
+        options = ["--progress"] if self._git.watching else []
+        if prune:
+            options.append("--prune")
         self._git.run("push", "--quiet", *options, url, *refspecs, cwd=self._path, config=config)

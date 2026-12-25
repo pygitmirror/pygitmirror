@@ -108,6 +108,7 @@ environment and are never written to a file, a URL or a command line.
    guide/hosts
    guide/command-line
    guide/web
+   guide/web-docker
    guide/library
 
 .. toctree::

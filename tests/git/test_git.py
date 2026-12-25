@@ -77,3 +77,13 @@ def test_list_refs_and_default_branch(tmp_path: Path) -> None:
 def test_empty_repository(tmp_path: Path) -> None:
     git("init", "-q", "--bare", cwd=tmp_path)
     assert list_refs(Git(), str(tmp_path)) == {}
+
+
+def test_a_token_which_a_server_repeats_is_hidden(tmp_path: Path) -> None:
+    # git names an unknown command in its error, as a server names a token.
+    header = "Authorization: Basic bWU6MDEyMzQ1Njc4OWFiY2RlZg=="
+    config = {"http.https://git.example.com/.extraheader": header}
+    with pytest.raises(GitError) as raised:
+        Git().run("0123456789abcdef", cwd=tmp_path, config=config)
+    assert "***" in raised.value.output
+    assert "0123456789abcdef" not in raised.value.output

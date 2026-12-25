@@ -25,22 +25,22 @@ GitHub registry. What is still missing from it:
 * **A repeatable check for GitLab**, as ``make check-gitea`` is for Gitea.
   It was run by hand; the server takes minutes to start, so it may run on
   a schedule instead of on every pull request.
-* **Git over SSH in the image.** It needs a key and the known hosts in
-  the container; decide how they are given, and try it.
 
 Next: the page, a little further
 --------------------------------
 
-* **Progress within a repository.** A large repository takes minutes; the
-  page only shows "waiting". git reports progress which can be passed on.
-* **Stopping a job.**
-* **Space before starting.** Gitea reports the size of a repository;
-  compare the sum with the free space and warn before the copy.
-* **Remember the servers**, not the tokens, between visits.
-* **A lock on the local mirror**, so that the command and the page, or two
-  pages, can share a folder.
-* **Retries when a host limits requests** (HTTP 429, and GitHub's 403
-  with its headers).
+* **Show a wait for a limit in the page**, and let Stop end it. The wait of
+  up to five minutes is in the log only, and a job stops after it.
+* **Progress in the command**, as the page has it.
+* **Sizes of a GitLab group.** The list of a group's projects has no sizes,
+  so the page says they are unknown; asking for each project gives them.
+* **A missing token.** Without one in the environment, private repositories
+  are skipped silently and the run succeeds, unless the settings file names
+  ``token_env``. It should at least warn.
+* **Advice where it is missing or wrong**: an error while listing has none,
+  and a refusal to archive gets the one about creating repositories.
+* **New pictures of the page** for the documentation, which do not show the
+  sizes and "Forget the servers" yet.
 
 Then: the hosts, one by one
 ---------------------------
@@ -110,7 +110,5 @@ Not planned
 Project
 -------
 
-* **Let the daily tests open an issue when they fail.** A scheduled run
-  which fails only shows in the Actions tab.
 * **A page titled with the version on Read the Docs**, by activating the
   tags there.

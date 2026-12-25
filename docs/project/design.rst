@@ -45,7 +45,8 @@ The layers
      - Responsibility
    * - ``pygitmirror.git``
      - Runs the git executable. ``Git`` runs one command, never
-       interactively. ``LocalMirror`` is a bare repository which is made
+       interactively. A ``Watch`` stops the commands of a runner and is
+       told their progress. ``LocalMirror`` is a bare repository which is made
        equal to a source by a fetch and pushed to a destination. Functions
        read the branches, tags and default branch of a repository on a
        server.
@@ -127,6 +128,24 @@ do, which a result carries as its ``advice``.
 The steps are ordered so that an operation which fails leaves both hosts
 usable, and can be run again: nothing is deleted before everything was
 added, and the source is archived only after the copy was verified.
+
+Stopping and progress
+---------------------
+
+``Git.watched(watch)`` returns a runner whose commands follow a ``Watch``.
+Without one, git runs quietly and to its end, as in the command.
+
+* **Stopping** asks the running git command, and every process it started,
+  to end, so that it removes its lock files; after five seconds it is
+  killed. Every later command of the runner raises ``StoppedError``. An
+  operation is thus left between two steps or within one, as by a failure,
+  and the order of the steps keeps that harmless. ``Mirror.run`` gives the
+  repositories which were not completed a result with ``stopped`` set.
+* **Progress** is read from the error stream of a fetch and a push while
+  they run. ``_watched.py`` takes the progress and the list of changed
+  references out of that stream, so that an error holds only what git and
+  the server said about the failure, and ``_advice.py`` cannot mistake a
+  branch name for a message.
 
 The local mirror
 ----------------
@@ -244,7 +263,8 @@ has no dependencies and the image stays small.
        providers the page offers.
    * - ``job.py``, ``job_registry.py``
      - A job runs ``Mirror.run`` in a thread and collects each result as
-       it arrives; the registry starts one job at a time.
+       it arrives; the registry starts one job at a time. A job has a
+       ``Watch``, through which it is stopped and learns the progress.
    * - ``_storage.py``
      - Measures the local mirrors, and deletes those not in use. The page
        compares what they hold and what is free with the sizes in the list

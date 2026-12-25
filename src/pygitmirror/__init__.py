@@ -23,10 +23,11 @@ from pygitmirror.errors import (
     GitError,
     GitMirrorError,
     MirrorInUseError,
+    StoppedError,
     UnsupportedError,
     VerificationError,
 )
-from pygitmirror.git import Git, LocalMirror
+from pygitmirror.git import Git, LocalMirror, Watch
 from pygitmirror.hosts import (
     PROVIDERS,
     BitbucketHost,
@@ -59,6 +60,8 @@ __all__ = [
     "GitHubHost",
     "GitLabHost",
     "GitMirrorError",
+    "StoppedError",
+    "Watch",
     "GiteaHost",
     "GogsHost",
     "Host",

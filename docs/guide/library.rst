@@ -107,6 +107,9 @@ The single-repository methods raise. All errors derive from
      - a request to a host failed; ``status`` has the HTTP status
    * - :class:`~pygitmirror.errors.DivergedError`
      - a clone or migration would have to overwrite ``refs``
+   * - :class:`~pygitmirror.errors.StoppedError`
+     - a :class:`~pygitmirror.git.watch.Watch` stopped the operation; run it
+       again to complete it
    * - :class:`~pygitmirror.errors.VerificationError`
      - the destination of a migration does not equal the source
    * - :class:`~pygitmirror.errors.EmptySourceError`
@@ -136,6 +139,17 @@ The library is written to be driven by a long-running program:
      from pygitmirror import Git
 
      mirror = Mirror(source, destination, git=Git(allowed_protocols=("https", "ssh"), timeout=3600))
+
+* To stop an operation from another thread, or to follow it, give the
+  runner of git a :class:`~pygitmirror.git.watch.Watch`:
+
+  .. code-block:: python
+
+     from pygitmirror import Git, Watch
+
+     watch = Watch(lambda phase, percent: print(phase, percent))
+     mirror = Mirror(source, destination, git=Git().watched(watch))
+     # in another thread: watch.stop()
 
 Threads and processes may share a ``workdir``. Each local mirror has a lock:
 a second call which needs the same one at the same time fails at once with

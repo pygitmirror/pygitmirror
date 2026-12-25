@@ -208,8 +208,9 @@ caption. Used in a row which summarizes a job.
 right, and a sentence below.
 
 **Pill.** A small outlined label with a dot, for the state of a row:
-neutral while waiting, green when done, amber for "would change", red for
-failed. The dot of a waiting row pulses.
+neutral while waiting or stopped, green when done, amber for "would change", red for
+failed. The dot of a waiting row pulses. The row
+in work names the step of git and its percentage in place of "waiting".
 
 **Meter.** A bar 10px high with radius 2px on ``--surface-2``, filled in
 amber, in red when space is low.
@@ -234,6 +235,6 @@ Words
 -----
 
 Sentence case. A button says what it does: "List repositories", "Preview",
-"Run". The operations are described in the words of the table in
+"Run", "Stop". The operations are described in the words of the table in
 :doc:`/guide/operations`. An error says what happened and, where there is
 one, what to do.

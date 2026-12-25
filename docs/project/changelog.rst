@@ -17,6 +17,47 @@ Added
   better choice.
 * The package is found on PyPI under Forgejo, Codeberg, backup and
   self-hosted as well.
+* **The page can stop a running job.** The git command in work is ended, and
+  the repositories which were not completed are shown as stopped, not failed.
+* **The page shows progress**: the step of git and its percentage, for the
+  repository in work.
+* **The page remembers the servers** and the two owners in the browser. A
+  token is never kept, nor an address with credentials in it. "Forget the
+  servers" deletes them and empties the forms.
+* **The page shows the size** of the chosen repositories, and warns when they
+  need more space than is free.
+* **The command and the page can share a folder of local copies.** A copy is
+  locked while an operation uses it; another one on the same repository fails
+  at once and says to run it again.
+* **Git over SSH in the image**: mount a folder with a key and the known
+  hosts at ``/ssh``. A server which is not in the known hosts is refused.
+* A request which a host refuses because of a limit is sent again after the
+  time the host asks for, up to three times and within five minutes.
+* A failed SSH connection says what to do.
+* How-to guides: moving from Gogs, from Gitea and from GitHub, and a nightly
+  backup.
+* In the library: ``Watch`` with ``Git.watched()``, ``StoppedError``,
+  ``MirrorResult.stopped``, ``MirrorInUseError``, ``RateLimitPolicy`` and
+  ``RepositoryInfo.size``.
+* A daily run of a workflow which fails opens an issue, and a later one which
+  passes closes it.
+
+Changed
+~~~~~~~
+
+* Interrupting ``git-mirror serve`` stops its running job.
+
+Fixed
+~~~~~
+
+* **A token could reach the log.** Forgejo repeats a token which it refuses,
+  and the error message passed that on. It is now hidden in what a server
+  or git says.
+* The documentation of the token scopes for Gitea and Forgejo: creating a
+  repository needs write access to ``organization``, and for one of the
+  account to ``user`` as well.
+* Measuring the local copies no longer fails when git deletes a file in them
+  meanwhile.
 
 Versions
 --------
