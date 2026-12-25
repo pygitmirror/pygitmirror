@@ -153,6 +153,12 @@ Limits of the hosts
 * **GitHub** refuses a push with a file larger than 100 MB, which other
   hosts accept. Copying a repository with GitHub Actions workflows needs a
   token with the ``workflow`` scope.
+* **A limit on requests**, which GitHub and GitLab have, is waited for: the
+  request is sent again when the host allows it, up to three times and
+  after at most five minutes in all. The log says how long it waits; the
+  page shows only that the job is running. A longer limit fails at once,
+  and the message says when it ends if the host told. This covers the API,
+  not git itself.
 * **A renamed repository** still answers under its old name on GitHub,
   GitLab and others. A destination given by its old name is refused, and
   the message says the new one. A plain git server cannot be checked like

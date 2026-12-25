@@ -9,6 +9,7 @@ from urllib.parse import urlencode, urlsplit
 from pygitmirror.errors import ApiError, ConfigError
 from pygitmirror.hosts._transport import Transport, same_origin, send
 from pygitmirror.hosts.api_response import ApiResponse
+from pygitmirror.hosts.rate_limit_policy import RateLimitPolicy
 
 _logger = logging.getLogger(__name__)
 
@@ -26,6 +27,7 @@ class ApiClient:
     :param timeout: the number of seconds to wait for the server
     :param transport: the function which sends a request; the default uses
         ``urllib``
+    :param rate_limits: how long to wait when the server limits requests
     :raises ConfigError: if the URL is not an HTTP or HTTPS URL
     """
 
@@ -36,6 +38,7 @@ class ApiClient:
         *,
         timeout: float = 30.0,
         transport: Transport | None = None,
+        rate_limits: RateLimitPolicy | None = None,
     ) -> None:
         parts = urlsplit(base_url)
         if parts.scheme not in ("http", "https") or not parts.netloc:
@@ -44,6 +47,7 @@ class ApiClient:
         self._headers = {"Accept": "application/json", **(headers or {})}
         self._timeout = timeout
         self._transport = transport or send
+        self._rate_limits = rate_limits or RateLimitPolicy()
         if parts.scheme == "http" and "Authorization" in self._headers:
             _logger.warning("the token for %s is sent without encryption", self._base_url)
 
@@ -61,6 +65,9 @@ class ApiClient:
         body: Mapping[str, Any] | None = None,
     ) -> ApiResponse:
         """Send a request and return its response.
+
+        A request which the server refuses because of a limit is sent again
+        after a wait, as :class:`RateLimitPolicy` describes.
 
         :param method: the HTTP method
         :param path: the path below the base URL, starting with a slash, or
@@ -82,10 +89,14 @@ class ApiClient:
             data = json.dumps(body).encode()
             headers["Content-Type"] = "application/json"
         _logger.debug("%s %s", method, url)
-        response = self._transport(method, url, headers, data, self._timeout)
+        response = self._rate_limits.run(
+            f"{method} {url}",
+            lambda: self._transport(method, url, headers, data, self._timeout),
+        )
         # A redirect which was not followed points to another server.
         if not 200 <= response.status < 300:
             detail = f": {response.message}" if response.message else ""
+            detail += self._rate_limits.describe(response)
             raise ApiError(
                 f"{method} {url} answered {response.status}{detail}", status=response.status
             )

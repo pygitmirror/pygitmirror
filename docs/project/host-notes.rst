@@ -28,6 +28,10 @@ All hosts
   destination whose name differs from the one which was asked for. A plain
   git server cannot be checked like this. (verified 2026-12-16 for reading
   on github.com and gitlab.com)
+* **A limit on requests** is answered with 429, on GitHub also with 403.
+  ``RateLimitPolicy`` reads ``Retry-After``, as seconds or as a date, and
+  then the headers named below for each host. Nothing about it was tried
+  against a real service: the tests use stand-ins.
 * ``git ls-remote --symref`` gives the default branch on every server,
   without the API. (verified 2026-11-25 on github.com, gitlab.com,
   gitea.com and bitbucket.org)
@@ -54,6 +58,10 @@ Offered in the page. Forgejo shares the API.
   and pull requests from some hosts. Tools which copy only into Gitea use
   it. It is not used here, since it works in one direction and for one
   kind of destination. Worth revisiting when issues are added. (reported)
+* Neither project documents a limit on API requests in its list of settings
+  (documented: https://docs.gitea.com/administration/config-cheat-sheet and
+  https://forgejo.org/docs/latest/admin/config-cheat-sheet/). A proxy in
+  front of a server can still answer 429.
 * With a token, against two servers of version 28.4 in containers
   (verified 2026-11-25, and by ``make check-gitea`` on every pull
   request): creating a repository in an organization and for the account;
@@ -146,6 +154,11 @@ In the library and the command; not offered in the page yet.
   (documented)
 * Creating is limited to about 80 requests a minute and 500 an hour. A
   limit answers with 403 or 429. (documented)
+* When ``x-ratelimit-remaining`` is 0, the limit ends at
+  ``x-ratelimit-reset``, in seconds since 1970. A secondary limit says so
+  in its message and may send ``retry-after`` in seconds; without either
+  header, wait a minute, and longer each time. (documented:
+  https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
 * An Enterprise Server has no limit on requests by default. (documented)
 * **Not verified:** anything with a token.
 
@@ -164,6 +177,11 @@ Offered in the page.
   (documented)
 * The visibility "internal" has no counterpart elsewhere and is copied as
   private. (documented)
+* A limit answers 429 with ``Retry-After`` in seconds and
+  ``RateLimit-Reset`` in seconds since 1970. Limits of the application,
+  such as on creating, are not counted by these headers, so a 429 can come
+  while ``RateLimit-Remaining`` is above 0. (documented:
+  https://docs.gitlab.com/administration/settings/user_and_ip_rate_limits/)
 * A deleted project may be kept for some days, during which its path is
   taken. (reported)
 * With a token, against a self-managed server of the Community Edition
@@ -195,6 +213,10 @@ In the library and the command; not offered in the page yet.
   tokens, with ``x-token-auth`` as the user name for git. API tokens and
   app passwords of a user need the user's name. (documented)
 * A repository cannot be archived. (documented)
+* Requests are limited over a rolling hour. The documentation names neither
+  the status of a refusal nor a header with the time to wait, so a 429 is
+  waited for a minute, then two. (documented:
+  https://support.atlassian.com/bitbucket-cloud/docs/api-request-limits/)
 * Whether a ``PUT`` with only ``mainbranch`` changes the default branch
   and nothing else is not known. (to be tried)
 * **Not verified:** anything with a token.
