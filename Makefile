@@ -4,7 +4,8 @@ SOURCES := src tests docs .github/scripts
 
 .PHONY: help install install-test install-latest lint format typecheck test coverage check \
 	docs docs-live docs-images docs-clean version build check-release publish clean \
-	serve check-gitea check-forgejo check-gitea-forgejo check-gogs docker-build docker-check docker-publish
+	serve check-gitea check-forgejo check-gitea-forgejo check-gogs check-gitlab \
+	docker-build docker-check docker-publish
 
 help:  ## Show the available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -83,6 +84,9 @@ check-gitea-forgejo:  ## Copy from a real Gitea server to a Forgejo server, and 
 check-gogs:  ## Copy from a real Gogs server to a Gitea server, and back
 	uv run python .github/scripts/check_gitea.py gogs gitea
 	uv run python .github/scripts/check_gitea.py gitea gogs
+
+check-gitlab:  ## Copy between the groups of a real GitLab server, and to Gitea and back
+	uv run python .github/scripts/check_gitlab.py
 
 # The image is named after the repository in the GitHub registry.
 IMAGE ?= ghcr.io/pygitmirror/pygitmirror

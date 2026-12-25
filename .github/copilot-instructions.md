@@ -44,6 +44,7 @@ make check-gitea  # copy between two real Gitea servers in containers; needs Doc
 make check-forgejo  # the same with Forgejo
 make check-gitea-forgejo  # from Gitea to Forgejo and back
 make check-gogs  # from Gogs to Gitea and back
+make check-gitlab  # between groups of a GitLab server; takes minutes and 4 GB of memory
 make           # list all targets
 ```
 
