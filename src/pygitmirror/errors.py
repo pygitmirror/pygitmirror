@@ -51,6 +51,10 @@ class ApiError(GitMirrorError):
         super().__init__(message)
 
 
+class ArchiveError(ApiError):
+    """The source could not be archived after it was copied and verified."""
+
+
 class MirrorInUseError(GitMirrorError):
     """Another operation is using the local mirror of the repository."""
 

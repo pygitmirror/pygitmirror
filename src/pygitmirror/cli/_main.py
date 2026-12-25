@@ -7,9 +7,11 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from pygitmirror.cli._parser import SERVE, build_parser
-from pygitmirror.config import Settings, load_settings
+from pygitmirror.config import HostSettings, Settings, load_settings
 from pygitmirror.errors import GitMirrorError
+from pygitmirror.hosts import Host
 from pygitmirror.mirror import Mirror, Operation
+from pygitmirror.mirror._advice import advise
 from pygitmirror.repository_ref import RepositoryRef
 from pygitmirror.web import WebApp, serve
 
@@ -33,6 +35,21 @@ def cache_folder() -> Path:
     return (Path(base) if base else Path.home() / ".cache") / "git-mirror"
 
 
+def _host(settings: HostSettings, role: str) -> Host:
+    """Create a host, and warn when its API is used without a token."""
+    host = settings.make_host(role, os.environ)
+    variable = settings.token_variable(role)
+    if host.has_api and not os.environ.get(variable):
+        _logger.warning(
+            "no token for the %s %s: it is read anonymously, which shows public "
+            "repositories only; set %s to use a token",
+            role,
+            host.url,
+            variable,
+        )
+    return host
+
+
 def _repositories(mirror: Mirror, settings: Settings) -> list[RepositoryRef]:
     """Return the repositories of the settings, listing the owners named in full."""
     repositories = []
@@ -47,8 +64,8 @@ def _repositories(mirror: Mirror, settings: Settings) -> list[RepositoryRef]:
 def _run(settings: Settings) -> int:
     """Run the operation of the settings and return the number of failures."""
     mirror = Mirror(
-        settings.source.make_host("source", os.environ),
-        settings.destination.make_host("destination", os.environ),
+        _host(settings.source, "source"),
+        _host(settings.destination, "destination"),
         workdir=settings.sync_path,
         owners=settings.owners,
     )
@@ -100,5 +117,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         failed = _run(load_settings(Operation(options["operation"]), options))
     except GitMirrorError as error:
         _logger.error("%s", error)
+        if advice := advise(error):
+            _logger.error("%s", advice)
         return 2
     return 1 if failed else 0

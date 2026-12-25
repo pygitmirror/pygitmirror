@@ -126,7 +126,9 @@ A file with a key which is not in this table is rejected. There is no key
 for a token.
 
 Each repository is reported on one line. A failure is followed by a line
-which says what went wrong and what to do, where that is known.
+which says what went wrong and what to do, where that is known. So is an
+error which ends the run, such as an owner whose repositories cannot be listed.
+A host with an API and no token gets a warning: see :doc:`hosts`.
 
 Exit status
 -----------

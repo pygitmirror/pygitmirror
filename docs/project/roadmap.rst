@@ -34,11 +34,6 @@ Next: the page, a little further
 * **Progress in the command**, as the page has it.
 * **Sizes of a GitLab group.** The list of a group's projects has no sizes,
   so the page says they are unknown; asking for each project gives them.
-* **A missing token.** Without one in the environment, private repositories
-  are skipped silently and the run succeeds, unless the settings file names
-  ``token_env``. It should at least warn.
-* **Advice where it is missing or wrong**: an error while listing has none,
-  and a refusal to archive gets the one about creating repositories.
 * **New pictures of the page** for the documentation, which do not show the
   sizes and "Forget the servers" yet.
 

@@ -105,6 +105,9 @@ The single-repository methods raise. All errors derive from
      - a git command failed; ``output`` has what git said
    * - :class:`~pygitmirror.errors.ApiError`
      - a request to a host failed; ``status`` has the HTTP status
+   * - :class:`~pygitmirror.errors.ArchiveError`
+     - the source was copied and checked, but the request to archive it failed;
+       it is an ``ApiError``
    * - :class:`~pygitmirror.errors.DivergedError`
      - a clone or migration would have to overwrite ``refs``
    * - :class:`~pygitmirror.errors.StoppedError`

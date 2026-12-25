@@ -1,6 +1,15 @@
 import pytest
 
-from pygitmirror import DivergedError, Mirror, UnsupportedError, VerificationError
+from pygitmirror import (
+    ApiError,
+    ArchiveError,
+    DivergedError,
+    Mirror,
+    Operation,
+    RepositoryRef,
+    UnsupportedError,
+    VerificationError,
+)
 from tests.helpers import FolderHost, git, refs
 from tests.mirror.conftest import World
 
@@ -67,3 +76,17 @@ def test_archiving_is_checked_before_anything_is_done(world: World) -> None:
     with pytest.raises(UnsupportedError):
         Mirror(source, world.api).migrate("org/repo", archive_source=True)
     assert not world.api_repo.exists()
+
+
+def test_a_refusal_to_archive_is_told_apart(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(repository: RepositoryRef) -> None:
+        raise ApiError(f"PATCH /repos/{repository} answered 403: Forbidden", 403)
+
+    source = _api_source(world)
+    monkeypatch.setattr(source, "archive_repository", refuse)
+    (result,) = Mirror(source, world.api).run(
+        Operation.MIGRATE, [RepositoryRef("org", "repo")], archive_source=True
+    )
+    assert isinstance(result.error, ArchiveError) and result.error.status == 403
+    assert result.advice is not None and "may not archive the source" in result.advice
+    assert refs(world.api_repo) == refs(world.shop.bare)

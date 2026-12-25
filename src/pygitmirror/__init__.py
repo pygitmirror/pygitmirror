@@ -17,6 +17,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from pygitmirror.errors import (
     ApiError,
+    ArchiveError,
     ConfigError,
     DivergedError,
     EmptySourceError,
@@ -51,6 +52,7 @@ except PackageNotFoundError:  # pragma: no cover - a source tree which is not in
 __all__ = [
     "PROVIDERS",
     "ApiError",
+    "ArchiveError",
     "BitbucketHost",
     "ConfigError",
     "DivergedError",

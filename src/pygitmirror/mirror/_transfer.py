@@ -6,6 +6,8 @@ from contextlib import AbstractContextManager
 from typing import NamedTuple
 
 from pygitmirror.errors import (
+    ApiError,
+    ArchiveError,
     ConfigError,
     DivergedError,
     EmptySourceError,
@@ -214,7 +216,10 @@ def transfer(
             raise VerificationError(f"{destination.url} does not match {source.url} after the push")
     if archive_source and not dry_run:
         _logger.info("archiving %s", source.url)
-        source.host.archive_repository(source.ref)
+        try:
+            source.host.archive_repository(source.ref)
+        except ApiError as error:
+            raise ArchiveError(str(error), error.status) from error
     return MirrorResult(
         operation,
         source.ref,

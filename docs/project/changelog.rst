@@ -34,11 +34,13 @@ Added
 * A request which a host refuses because of a limit is sent again after the
   time the host asks for, up to three times and within five minutes.
 * A failed SSH connection says what to do.
+* **The command warns about a missing token**, once for each host with an
+  API: it reads anonymously and sees public repositories only.
 * How-to guides: moving from Gogs, from Gitea and from GitHub, and a nightly
   backup.
 * In the library: ``Watch`` with ``Git.watched()``, ``StoppedError``,
-  ``MirrorResult.stopped``, ``MirrorInUseError``, ``RateLimitPolicy`` and
-  ``RepositoryInfo.size``.
+  ``MirrorResult.stopped``, ``MirrorInUseError``, ``RateLimitPolicy``,
+  ``RepositoryInfo.size`` and ``ArchiveError``.
 * A daily run of a workflow which fails opens an issue, and a later one which
   passes closes it.
 
@@ -50,6 +52,8 @@ Changed
 Fixed
 ~~~~~
 
+* The command says what to do when the repositories of an owner cannot be
+  listed, and when the token may not archive the source.
 * **A token could reach the log.** Forgejo repeats a token which it refuses,
   and the error message passed that on. It is now hidden in what a server
   or git says.

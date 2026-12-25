@@ -2,6 +2,7 @@ import pytest
 
 from pygitmirror import (
     ApiError,
+    ArchiveError,
     DivergedError,
     GitError,
     MirrorResult,
@@ -125,6 +126,15 @@ def test_a_403_is_not_always_a_missing_permission() -> None:
     assert limited is not None and "Wait a while" in limited
     sso = advise(ApiError("GET x answered 403: Resource protected by SAML enforcement", 403))
     assert sso is not None and "single sign-on" in sso
+
+
+@pytest.mark.parametrize("status", [403, 404])
+def test_a_refusal_to_archive_is_about_the_source(status: int) -> None:
+    advice = advise(ArchiveError(f"PATCH http://x answered {status}", status))
+    assert advice is not None and "may not archive the source" in advice
+    assert "create" not in advice
+    limited = advise(ArchiveError("PATCH x answered 403: API rate limit exceeded", 403))
+    assert limited is not None and "Wait a while" in limited
 
 
 def test_errors_which_explain_themselves_get_no_advice() -> None:

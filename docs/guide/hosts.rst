@@ -64,6 +64,10 @@ source and ``GIT_MIRROR_DESTINATION_TOKEN`` for the destination, or the
 variables named with ``--source-token-env`` and ``--destination-token-env``.
 It is used for the API and for git over HTTPS.
 
+Without a token, a host with an API is read anonymously: only its public
+repositories are seen, and ``--all`` leaves out the private ones. The command
+warns about it and names the variable to set; the exit status stays the same.
+
 .. list-table::
    :header-rows: 1
    :widths: 14 86

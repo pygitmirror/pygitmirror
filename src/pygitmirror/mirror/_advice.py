@@ -2,7 +2,7 @@
 
 import re
 
-from pygitmirror.errors import ApiError, GitError, GitMirrorError, MirrorInUseError
+from pygitmirror.errors import ApiError, ArchiveError, GitError, GitMirrorError, MirrorInUseError
 
 _URL = re.compile(r"(?:https?|ssh)://[^\s'\"]+")
 
@@ -138,14 +138,20 @@ _IN_USE = (
     "of local copies. Wait until it is finished, then run it again; nothing was copied."
 )
 
+_ARCHIVE = (
+    "The repository was copied and checked, but the token may not archive the source. Give "
+    "it write access to the settings of the source and run it again, or archive the source "
+    "by hand."
+)
+
 #: What an API answers, by HTTP status.
 _API = {
     0: "The server cannot be reached. Check the address. Inside a container, a server on "
     "this machine is host.docker.internal, not localhost.",
     401: "The server did not accept the token. Check that it is complete, has not "
     "expired, and belongs to this server.",
-    403: "The token is not allowed to do this. To create repositories it needs write "
-    "access to the owner at the destination.",
+    403: "The token is not allowed to do this. It needs to read the source, and to create "
+    "repositories it needs write access to the owner at the destination.",
     404: "The owner does not exist on the server, or the token cannot see it. An owner "
     "is not created: create the user, organization or group first.",
     409: "The server says a repository of this name exists already but cannot be used.",
@@ -188,5 +194,8 @@ def advise(error: GitMirrorError) -> str | None:
             return _API[429]
         if error.status == 403 and "saml" in said:
             return _SSO
+        # The source was read before, so a 404 hides a missing permission too.
+        if isinstance(error, ArchiveError) and error.status in (403, 404):
+            return _ARCHIVE
         return _API.get(error.status)
     return None
