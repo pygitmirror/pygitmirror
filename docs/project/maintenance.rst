@@ -73,8 +73,8 @@ GitLab in a container
 * **The default branch is protected after the push has finished**, in a
   queue. The script waits for it before it relies on it.
 * **The data of both servers is in memory**, mounted so that the hooks can
-  be run. On a slow disk Gitea did not answer within a minute, and GitLab
-  took five.
+  be run. On a busy machine with a slow disk Gitea did not answer within a
+  minute. GitLab took five minutes there either way.
 * **The image declares volumes**, which stay behind unless the container is
   removed with ``--volumes``.
 

@@ -31,8 +31,8 @@ IMAGE = "gitlab/gitlab-ce:latest"
 GITLAB, GITLAB_PORT = "check-gitlab-server", 47441
 GITEA, GITEA_PORT = "check-gitlab-gitea", 47442
 START_MINUTES = 10
-# The data is kept in memory: a slow disk made both servers take minutes. The
-# servers run hooks from there.
+# The data is kept in memory: on a slow disk Gitea took more than a minute.
+# The servers run hooks from there.
 IN_MEMORY = "--tmpfs={}:exec"
 # One process of everything, and none of the services which only observe.
 SETTINGS = f"""
